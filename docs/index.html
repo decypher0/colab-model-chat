@@ -40,14 +40,14 @@ footer{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center;padding:8px m
 footer .status{margin-right:auto}
 footer a,footer button{display:inline-flex;align-items:center;min-height:44px}
 footer button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
-footer [hidden]{display:none}
 dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--panel);color:var(--ink);overflow-y:auto}
 dialog::backdrop{background:rgb(29 22 64/.55)}
 dialog[open]{animation:slide .28s cubic-bezier(.2,.8,.3,1)}@keyframes slide{from{transform:translateX(60px);opacity:0}}
-.top{background:var(--c);color:var(--dark);padding:16px 26px 26px}
-.bar{display:flex;justify-content:space-between;margin:0 -10px 22px}
+.top{background:var(--c);color:var(--dark);padding:14px 26px 26px}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;padding:8px 16px;background:var(--c);color:var(--dark)}
+.close{margin-left:auto}
 .bar button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:600}
-.top :focus-visible{outline-color:var(--dark)}
+.bar :focus-visible,.top :focus-visible{outline-color:var(--dark)}
 h2{font-size:36px;font-weight:800;line-height:1.03;letter-spacing:-.015em;margin:0 0 8px;overflow-wrap:anywhere}
 .top p{margin:0;font-size:18px;line-height:1.35}
 .body{padding:22px 26px 32px}
@@ -63,8 +63,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;margin:0}dt{color:va
 .body ul li.warn:first-child{padding:13px 16px}.body ul .warn{background:var(--soft);border:0;border-radius:14px;padding:13px 16px;margin-bottom:8px}
 ol{counter-reset:n}ol>li{counter-increment:n;position:relative;padding:3px 0 14px 46px}
 ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:var(--c);color:var(--dark);font-weight:700}
-.code{display:flex;gap:8px;margin-top:9px}.code input{flex:1;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;font:16px ui-monospace,Consolas,monospace}
-.code button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;font-weight:600}
 @media(max-width:700px){.hero{top:0;transform:translateX(-50%);padding:34px 18px 6px}.hero p{font-size:18px}.kinds button{padding:0 12px 0 10px;font-size:15px}
  dialog{inset:auto 0 0;width:100%;height:auto;max-height:92dvh;border-radius:24px 24px 0 0}@keyframes slide{from{transform:translateY(60px);opacity:0}}
  footer{padding-inline:18px}footer .status{width:100%}}
@@ -78,99 +76,21 @@ ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;heigh
 <div class="kinds" role="group" aria-label="Show one purpose"></div></div>
 <div class="pop" hidden></div>
 </main>
-<footer><span class="status" role="status">Finding more free models...</span><button type="button" class="retry" hidden>Try again</button>
+<footer><span class="status" role="status">24 models sized for a free Colab GPU. List updated 30 December 2026.</span>
 <button type="button" class="pause">Pause motion</button>
 <a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a><a href="https://github.com/decypher0/colab-model-chat">Code on GitHub</a></footer>
 <dialog aria-labelledby="name"></dialog>
 <noscript>This page needs JavaScript to list the models.</noscript>
 <script>
-const FAMILIES = [{"match": "coder|codestral|devstral|[-_]code|ornith", "purpose": "Coding", "summary": "Write, fix and explain code."}, {"match": "reasoning|thinking|[-_]r1|math", "purpose": "Reasoning", "summary": "Works through maths, logic and hard questions step by step."}, {"match": "minicpm5-2b", "purpose": "Reasoning", "summary": "Maths and code problems from a small download."}, {"match": "granite", "purpose": "Reasoning", "summary": "Step by step problems and long work documents."}, {"match": "", "max": 2300000000.0, "purpose": "Quick answers", "summary": "Small and fast. Good for simple questions, weaker on facts."}, {"match": "gemma", "purpose": "Writing", "summary": "Drafts, rewrites and ideas in many languages."}, {"match": "lfm", "purpose": "Everyday chat", "summary": "Follows instructions and tidies text. Weaker on facts and code."}, {"match": "nemotron", "purpose": "Everyday chat", "summary": "Natural conversation and following instructions."}, {"match": "smollm", "purpose": "Everyday chat", "summary": "Light all-round chat in six languages."}, {"match": "", "purpose": "Everyday chat", "summary": "An all-rounder for questions, explanations and ideas."}], ENGINE = ["llama", "llama4", "deci", "falcon", "grok", "gpt2", "gptj", "gptneox", "mpt", "baichuan", "starcoder", "refact", "bloom", "stablelm", "qwen", "qwen2", "qwen2moe", "qwen2vl", "sensenova_u1", "qwen3", "flint", "qwen3moe", "clover_moe", "qwen3next", "qwen3vl", "qwen3vlmoe", "qwen35", "qwen35moe", "clef", "clef-omni", "qwen4exp", "phi2", "phi3", "phimoe", "plamo", "plamo2", "plamo3", "codeshell", "orion", "internlm2", "minicpm", "minicpm3", "gemma", "gemma2", "gemma3", "gemma3n", "gemma4", "starcoder2", "mamba", "mamba2", "maple", "jamba", "falcon-h1", "xverse", "command-r", "cohere2", "cohere2moe", "dbrx", "olmo", "olmo2", "olmoe", "muse-glimmer", "muse-spark", "openelm", "arctic", "deepseek", "deepseek2", "deepseek32", "deepseek4", "deepseek41", "xing4_0", "chatglm", "glm4", "glm4moe", "glm-dsa", "bitnet", "jais", "jais2", "nemotron", "nemotron_h", "nemotron_h_moe", "metis16", "exaone", "exaone4", "exaone-moe", "rwkv6", "rwkv6qwen2", "rwkv7", "arwkv7", "granite", "granitemoe", "granitehybrid", "graniteswitch", "granite_swa", "chameleon", "plm", "bailingmoe", "bailingmoe2", "bailingmoe3", "dots1", "dots3note", "arcee", "afmoe", "minicpm5_moe", "laguna", "ernie4_5", "ernie4_5-moe", "hunyuan-moe", "hunyuan-dense", "hunyuan_vl", "hy_v3", "hy_v4", "hy_v4_flash", "smollm3", "gpt-oss", "lfm2", "lfm2moe", "lfm3", "zaya1", "dream", "smallthinker", "llada", "llada-moe", "seed_oss", "grovemoe", "apertus", "minimax-01", "hrm_text", "limite", "minimax-m2", "minimax-m3", "cogvlm", "rnd1", "mistral3", "eagle3", "mistral4", "mistral-large4", "mimo2", "step35", "spark2_5", "maincoder", "maion-coder", "kimi-linear", "kimi-k3", "kimi-k31", "raon1", "glm5-next", "talkie", "mellum", "nanbeige", "k2-horizon", "beam", "ergo", "kolibri1", "ricursive", "inkling2", "inkling2_loop", "domynedge"];
-// Picks the models the website offers, from Hugging Face's public list. No account or key needed.
-const HF = 'https://huggingface.co/';
-// Makers and well-known converters only: anyone can upload to Hugging Face, and nobody here reviews each file.
-const MAKERS = ['Qwen', 'unsloth', 'bartowski', 'ggml-org', 'ibm-granite', 'mistralai', 'LiquidAI', 'openbmb', 'nvidia', 'ornith-ai', 'HuggingFaceTB'];
-const MAX_PARAMS = 14.5e9;   // about 9 GB at Q4_K_M, which leaves room for the chat on a free T4
-const MAX_FILE = 9.5e9;
-const MIN_CONTEXT = 16384;   // what the notebook asks the engine for
-const MAX_AGE = 20 * 30 * 864e5;
-const Q4 = /^(?!mmproj)[\w.-]*q4_k_m\.gguf$/i;
-// Not chat models, or models that need pictures or sound, which this chat can't send.
-const SKIP = /embed|rerank|guard|judge|classif|router|switch|image|video|flux|wan\d|ocr|whisper|asr|tts|audio|voxtral|speech|omni|vision|transcri|extract|chart2|-rag|-tool|\bbase\b|draft|mtp|medgemma|translate|persona|[-_](vl|v|o)[-_\d]|\dv-|\/d1-/i;
-// Models with their safety training removed are only offered when added to models.json by hand.
-const UNREVIEWED = /ablit|uncensor|heretic|obliterat|nsfw|jailbr/i;
-
-const tagged = (m, prefix) => ((m.tags || []).find(t => t.startsWith(prefix)) || '').slice(prefix.length);
-const tidy = id => id.split('/').pop().replace(/-gguf$/i, '').replace(/^NVIDIA-/i, '')
-  .replace(/[-_](instruct|it|chat)(?=[-_]|$)/ig, '').replace(/[-_](2[3-9](0[1-9]|1[0-2])|20\d{4})(?=[-_]|$)/g, '').replace(/-(bf16|fp8|fp16)$/i, '').replace(/[-_]+/g, ' ')
-  .replace(/^[a-z](?=[a-z]+ \d)/, c => c.toUpperCase()).replace(/(\d)b\b/g, '$1B');
-
-function purposeOf(names, params) {
-  const family = FAMILIES.find(f => new RegExp(f.match, 'i').test(names) && !(params > (f.max || Infinity)));
-  return {purpose: family.purpose, summary: family.summary};
-}
-
-function toModel(m) {
-  const g = m.gguf || {}, file = (m.siblings || []).map(s => s.rfilename).find(f => Q4.test(f));
-  const base = tagged(m, 'base_model:quantized:') || m.id.replace(/-gguf$/i, ''), names = m.id + ' ' + base;
-  if (!file || m.gated || !g.chat_template || SKIP.test(names) || UNREVIEWED.test(names)) return null;
-  if (!ENGINE.includes(g.architecture) || !(g.total > 1e9 && g.total <= MAX_PARAMS) || !(g.context_length >= MIN_CONTEXT)) return null;
-  if (Date.now() - Date.parse(m.createdAt) > MAX_AGE) return null;
-  return {repo: m.id, file, base, name: tidy(base), ...purposeOf(base, g.total), maker: base.split('/')[0], params: g.total, downloads: m.downloads, likes: m.likes,
-    licence: tagged(m, 'license:'), thinks: g.chat_template.includes('enable_thinking'), size: g.total * .62, about: true};
-}
-
-function choose(raw, known, limit) {
-  const best = new Map();
-  for (const m of raw.map(toModel)) {
-    if (!m || known.has(m.base.toLowerCase())) continue;
-    const key = m.base.toLowerCase(), old = best.get(key), own = x => x.repo.split('/')[0] === x.maker;
-    if (!old || own(m) > own(old) || own(m) === own(old) && m.downloads > old.downloads) best.set(key, m);
-  }
-  const perMaker = {};
-  return [...best.values()].sort((a, b) => b.downloads - a.downloads)
-    .filter(m => (perMaker[m.maker] = (perMaker[m.maker] || 0) + 1) <= 4).slice(0, limit);
-}
-
-const ask = async path => {
-  const r = await fetch(HF + 'api/' + path, {signal: AbortSignal.timeout(15000)});
-  if (!r.ok) throw new Error('Hugging Face answered ' + r.status);
-  return r.json();
-};
-const fields = names => names.map(n => 'expand[]=' + n).join('&');
-
-async function liveModels(known, limit) {
-  const want = fields(['downloads', 'likes', 'gguf', 'gated', 'tags', 'siblings', 'createdAt']);
-  const lists = await Promise.allSettled(MAKERS.map(a => ask(`models?filter=gguf&author=${a}&sort=downloads&direction=-1&limit=50&${want}`)));
-  const ok = lists.filter(l => l.status === 'fulfilled');
-  if (!ok.length) throw lists[0].reason;
-  return choose(ok.flatMap(l => l.value), known, limit);
-}
-
-// Scores people can make sense of. Everything else on a model page is left out.
-const TESTS = [['TIGER-Lab/MMLU-Pro', 'mmlu_pro', 'General knowledge', 'MMLU-Pro'], ['Idavidrein/gpqa', 'diamond', 'Hard science', 'GPQA Diamond'],
-  ['SWE-bench/SWE-bench_Verified', '', 'Fixing real code', 'SWE-bench Verified'], ['MathArena/aime_2026', '', 'Contest maths', 'AIME 2026'], ['openai/gsm8k', '', 'School maths', 'GSM8K']];
-function toScores(results) {
-  return TESTS.flatMap(([id, task, label, test]) => {
-    const hit = (results || []).find(r => r.data && r.data.dataset.id === id && (!task || r.data.dataset.task_id === task)
-      && r.data.value > 1 && r.data.value <= 100);  // some entries use 0 to 1, so skip what can't be read safely
-    if (!hit) return [];
-    const s = hit.data.source || {};
-    return [{label, test, value: Math.round(hit.data.value), by: s.name || '', url: /^https:\/\//.test(s.url || '') ? s.url : '', community: !!hit.pullRequest}];
-  });
-}
-const scoresOf = async base => toScores((await ask(`models/${base}?${fields(['evalResults'])}`)).evalResults);
-
-</script>
-<script>
 {
-const TESTED = [{"id": "ethical-hacking-qwen3-8b", "purpose": "Ethical hacking", "name": "Qwen3 8B (Huihui abliterated v2)", "summary": "Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.", "repo": "mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF", "file": "Huihui-Qwen3-8B-abliterated-v2.Q4_K_M.gguf", "base": "huihui-ai/Huihui-Qwen3-8B-abliterated-v2", "tested": "colab", "size_gb": 5.0, "params": 8190735360, "license": "Apache 2.0", "note": "This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test."}, {"id": "coding-qwen2.5-coder-7b", "purpose": "Coding", "name": "Qwen2.5 Coder 7B", "summary": "Write, explain and debug code in most popular languages.", "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF", "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", "base": "Qwen/Qwen2.5-Coder-7B-Instruct", "tested": "cpu", "size_gb": 4.7, "params": 7615616512, "license": "Apache 2.0", "note": ""}, {"id": "writing-gemma-4-e4b", "purpose": "Writing", "name": "Gemma 4 E4B", "summary": "Draft stories, emails and posts, or improve something you already wrote.", "repo": "unsloth/gemma-4-E4B-it-GGUF", "file": "gemma-4-E4B-it-Q4_K_M.gguf", "base": "google/gemma-4-E4B-it", "tested": "cpu", "size_gb": 5.0, "params": 7518069290, "license": "Apache 2.0", "note": ""}], COLAB = "https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/", LIMIT = 24;
+const LIST = [{"id": "ethical-hacking-qwen3-8b", "purpose": "Ethical hacking", "name": "Qwen3 8B (Huihui abliterated v2)", "summary": "Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.", "repo": "mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF", "base": "huihui-ai/Huihui-Qwen3-8B-abliterated-v2", "tested": "colab", "size_gb": 5.0, "params": 8190735360, "license": "Apache 2.0", "note": "This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test.", "downloads": 144700, "scores": []}, {"id": "coding-qwen2.5-coder-7b", "purpose": "Coding", "name": "Qwen2.5 Coder 7B", "summary": "Write, explain and debug code in most popular languages.", "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF", "base": "Qwen/Qwen2.5-Coder-7B-Instruct", "tested": "cpu", "size_gb": 4.7, "params": 7615616512, "license": "Apache 2.0", "note": "", "downloads": 130813, "scores": []}, {"id": "writing-gemma-4-e4b", "purpose": "Writing", "name": "Gemma 4 E4B", "summary": "Draft stories, emails and posts, or improve something you already wrote.", "repo": "unsloth/gemma-4-E4B-it-GGUF", "base": "google/gemma-4-E4B-it", "tested": "cpu", "size_gb": 5.0, "params": 7518069290, "license": "Apache 2.0", "note": "", "downloads": 1418861, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 69, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E4B-it", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 59, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E4B-it", "community": true}, {"label": "Contest maths", "test": "AIME 2026", "value": 43, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E4B-it", "community": true}]}, {"id": "ornith-1.5-9b", "purpose": "Coding", "name": "Ornith 1.5 9B", "summary": "Write, fix and explain code.", "repo": "ornith-ai/Ornith-1.5-9B-GGUF", "base": "ornith-ai/Ornith-1.5-9B", "size_gb": 5.8, "params": 9197093888, "license": "mit", "note": "", "downloads": 5819623, "scores": [{"label": "Fixing real code", "test": "SWE-bench Verified", "value": 71, "by": "Ornith-1.5-9B model card", "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 86, "by": "Ornith-1.5-9B model card", "url": "https://huggingface.co/ornith-ai/Ornith-1.5-9B", "community": true}]}, {"id": "qwen3.5-9b", "purpose": "Everyday chat", "name": "Qwen3.5 9B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "unsloth/Qwen3.5-9B-GGUF", "base": "Qwen/Qwen3.5-9B", "size_gb": 5.7, "params": 8953803264, "license": "apache-2.0", "note": "", "downloads": 4724589, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 83, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3.5-9B", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 82, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3.5-9B", "community": true}, {"label": "Contest maths", "test": "AIME 2026", "value": 93, "by": "Official MathArena Evaluation", "url": "https://matharena.ai/?comp=aime--aime_2026", "community": true}]}, {"id": "qwen3.5-4b", "purpose": "Everyday chat", "name": "Qwen3.5 4B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "unsloth/Qwen3.5-4B-GGUF", "base": "Qwen/Qwen3.5-4B", "size_gb": 2.7, "params": 4205751296, "license": "apache-2.0", "note": "", "downloads": 2951526, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 79, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3.5-4B", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 76, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3.5-4B", "community": true}]}, {"id": "qwen3-4b", "purpose": "Everyday chat", "name": "Qwen3 4B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF", "base": "Qwen/Qwen3-4B-Instruct-2507", "size_gb": 2.5, "params": 4022468096, "license": "apache-2.0", "note": "", "downloads": 2941309, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 70, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 62, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507", "community": true}]}, {"id": "gemma-4-12b", "purpose": "Writing", "name": "Gemma 4 12B", "summary": "Drafts, rewrites and ideas in many languages.", "repo": "unsloth/gemma-4-12b-it-GGUF", "base": "google/gemma-4-12B-it", "size_gb": 7.1, "params": 11907350576, "license": "apache-2.0", "note": "", "downloads": 2559141, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 77, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-12B-it", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 79, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-12B-it", "community": true}, {"label": "Contest maths", "test": "AIME 2026", "value": 78, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-12B-it", "community": true}]}, {"id": "ornith-1.0-9b", "purpose": "Coding", "name": "Ornith 1.0 9B", "summary": "Write, fix and explain code.", "repo": "ornith-ai/Ornith-1.0-9B-GGUF", "base": "ornith-ai/Ornith-1.0-9B", "size_gb": 5.6, "params": 8953803264, "license": "mit", "note": "", "downloads": 2216330, "scores": [{"label": "Fixing real code", "test": "SWE-bench Verified", "value": 69, "by": "Ornith-1.0-9B model card", "url": "https://huggingface.co/deepreinforce-ai/Ornith-1.0-9B", "community": true}]}, {"id": "qwen3.5-2b", "purpose": "Quick answers", "name": "Qwen3.5 2B", "summary": "Small and fast. Good for simple questions, weaker on facts.", "repo": "unsloth/Qwen3.5-2B-GGUF", "base": "Qwen/Qwen3.5-2B", "size_gb": 1.3, "params": 1881825088, "license": "apache-2.0", "note": "", "downloads": 1727842, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 55, "by": "Model Card", "url": "https://huggingface.co/Qwen/Qwen3.5-2B", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 45, "by": "EvalEval", "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/9a/b3/9ab3daf6-462a-47bc-8061-1e2222bffa3d.json", "community": true}]}, {"id": "gemma-4-e2b", "purpose": "Writing", "name": "Gemma 4 E2B", "summary": "Drafts, rewrites and ideas in many languages.", "repo": "unsloth/gemma-4-E2B-it-GGUF", "base": "google/gemma-4-E2B-it", "size_gb": 3.1, "params": 4647450147, "license": "apache-2.0", "note": "", "downloads": 1637309, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 60, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E2B-it", "community": true}, {"label": "Hard science", "test": "GPQA Diamond", "value": 43, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E2B-it", "community": true}, {"label": "Contest maths", "test": "AIME 2026", "value": 38, "by": "Model Card", "url": "https://huggingface.co/google/gemma-4-E2B-it", "community": true}]}, {"id": "minicpm5-2b", "purpose": "Reasoning", "name": "MiniCPM5 2B", "summary": "Maths and code problems from a small download.", "repo": "openbmb/MiniCPM5-2B-GGUF", "base": "openbmb/MiniCPM5-2B", "size_gb": 1.6, "params": 2516756480, "license": "apache-2.0", "note": "", "downloads": 706949, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 71, "by": "Model Card", "url": "https://huggingface.co/openbmb/MiniCPM5-2B", "community": true}, {"label": "Fixing real code", "test": "SWE-bench Verified", "value": 46, "by": "Model Card", "url": "https://huggingface.co/openbmb/MiniCPM5-2B", "community": true}, {"label": "Contest maths", "test": "AIME 2026", "value": 87, "by": "Model Card", "url": "https://huggingface.co/openbmb/MiniCPM5-2B", "community": true}]}, {"id": "lfm3-1.7b", "purpose": "Quick answers", "name": "LFM3 1.7B", "summary": "Small and fast. Good for simple questions, weaker on facts.", "repo": "LiquidAI/LFM3-1.7B-GGUF", "base": "LiquidAI/LFM3-1.7B", "size_gb": 1.1, "params": 1728801600, "license": "other", "note": "", "downloads": 521631, "scores": [{"label": "Hard science", "test": "GPQA Diamond", "value": 63, "by": "LFM3-1.7B model card", "url": "https://huggingface.co/LiquidAI/LFM3-1.7B", "community": false}, {"label": "Fixing real code", "test": "SWE-bench Verified", "value": 43, "by": "LFM3-1.7B model card", "url": "https://huggingface.co/LiquidAI/LFM3-1.7B", "community": false}]}, {"id": "lfm2.5-2.6b", "purpose": "Everyday chat", "name": "LFM2.5 2.6B", "summary": "Follows instructions and tidies text. Weaker on facts and code.", "repo": "LiquidAI/LFM2.5-2.6B-GGUF", "base": "LiquidAI/LFM2.5-2.6B", "size_gb": 1.7, "params": 2697198592, "license": "other", "note": "", "downloads": 416120, "scores": []}, {"id": "granite-4.2-8b", "purpose": "Reasoning", "name": "Granite 4.2 8B", "summary": "Step by step problems and long work documents.", "repo": "ibm-granite/granite-4.2-8b-GGUF", "base": "ibm-granite/granite-4.2-8b", "size_gb": 5.3, "params": 8791592960, "license": "apache-2.0", "note": "", "downloads": 389342, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 74, "by": "Model Card", "url": "https://huggingface.co/ibm-granite/granite-4.2-8b", "community": true}, {"label": "Fixing real code", "test": "SWE-bench Verified", "value": 48, "by": "Model Card", "url": "https://huggingface.co/ibm-granite/granite-4.2-8b", "community": true}]}, {"id": "granite-4.2-3b", "purpose": "Reasoning", "name": "Granite 4.2 3B", "summary": "Step by step problems and long work documents.", "repo": "ibm-granite/granite-4.2-3b-GGUF", "base": "ibm-granite/granite-4.2-3b", "size_gb": 2.2, "params": 3659737600, "license": "apache-2.0", "note": "", "downloads": 380733, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 68, "by": "Model Card", "url": "https://huggingface.co/ibm-granite/granite-4.2-3b", "community": true}]}, {"id": "lfm2.5-1.2b-thinking", "purpose": "Reasoning", "name": "LFM2.5 1.2B Thinking", "summary": "Works through maths, logic and hard questions step by step.", "repo": "LiquidAI/LFM2.5-1.2B-Thinking-GGUF", "base": "LiquidAI/LFM2.5-1.2B-Thinking", "size_gb": 0.7, "params": 1170340608, "license": "other", "note": "", "downloads": 307180, "scores": [{"label": "General knowledge", "test": "MMLU-Pro", "value": 50, "by": "Model Card", "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Thinking", "community": false}, {"label": "Hard science", "test": "GPQA Diamond", "value": 38, "by": "Model Card", "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Thinking", "community": false}, {"label": "School maths", "test": "GSM8K", "value": 86, "by": "Model Card", "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Thinking", "community": false}]}, {"id": "lfm2.5-1.2b", "purpose": "Quick answers", "name": "LFM2.5 1.2B", "summary": "Small and fast. Good for simple questions, weaker on facts.", "repo": "LiquidAI/LFM2.5-1.2B-Instruct-GGUF", "base": "LiquidAI/LFM2.5-1.2B-Instruct", "size_gb": 0.7, "params": 1170340608, "license": "other", "note": "", "downloads": 295762, "scores": [{"label": "Hard science", "test": "GPQA Diamond", "value": 39, "by": "Model Card", "url": "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct", "community": false}]}, {"id": "smollm3-3b", "purpose": "Everyday chat", "name": "SmolLM3 3B", "summary": "Light all-round chat in six languages.", "repo": "ggml-org/SmolLM3-3B-GGUF", "base": "HuggingFaceTB/SmolLM3-3B", "size_gb": 1.9, "params": 3075098624, "license": "apache-2.0", "note": "", "downloads": 295142, "scores": [{"label": "Hard science", "test": "GPQA Diamond", "value": 42, "by": "Model Card", "url": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B", "community": true}]}, {"id": "nemotron-3.5-bolt-e4b", "purpose": "Everyday chat", "name": "Nemotron 3.5 Bolt E4B", "summary": "Natural conversation and following instructions.", "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB", "base": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16", "size_gb": 6.2, "params": 7518069290, "license": "other", "note": "", "downloads": 207463, "scores": []}, {"id": "ministral-3-8b", "purpose": "Everyday chat", "name": "Ministral 3 8B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF", "base": "mistralai/Ministral-3-8B-Instruct-2512", "size_gb": 5.2, "params": 8489553920, "license": "apache-2.0", "note": "", "downloads": 134847, "scores": []}, {"id": "ministral-3-3b", "purpose": "Everyday chat", "name": "Ministral 3 3B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF", "base": "mistralai/Ministral-3-3B-Instruct-2512", "size_gb": 2.1, "params": 3429006336, "license": "apache-2.0", "note": "", "downloads": 119254, "scores": []}, {"id": "nemotron-3.5-bolt-e2b", "purpose": "Everyday chat", "name": "Nemotron 3.5 Bolt E2B", "summary": "Natural conversation and following instructions.", "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB", "base": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16", "size_gb": 4.1, "params": 4647450147, "license": "other", "note": "", "downloads": 97727, "scores": []}, {"id": "ministral-3-14b", "purpose": "Everyday chat", "name": "Ministral 3 14B", "summary": "An all-rounder for questions, explanations and ideas.", "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF", "base": "mistralai/Ministral-3-14B-Instruct-2512", "size_gb": 8.2, "params": 13506073600, "license": "apache-2.0", "note": "", "downloads": 82857, "scores": []}], COLAB = "https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/", HF = 'https://huggingface.co/';
 const COLOURS = {'Everyday chat': '#ffd23f', 'Coding': '#ff7a59', 'Reasoning': '#6cc4ff', 'Writing': '#ffffff', 'Quick answers': '#5fe0b0', 'Ethical hacking': '#ff9ad5'};
 const LICENCES = {'apache-2.0': 'Apache 2.0', mit: 'MIT', gemma: 'Gemma terms', other: 'Maker\'s own terms'};
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const link = (href, text) => el('a', {href, target: '_blank', rel: 'noopener'}, text);
-const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog'), status = $('.status');
-const gb = m => (m.about ? 'about ' : '') + (m.size / 1e9).toFixed(1) + ' GB';
+const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog');
+const gb = m => m.size_gb.toFixed(1) + ' GB';
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.0', '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : Number(n).toLocaleString('en');
 
 const models = [];
@@ -273,23 +193,20 @@ function show() {
 }
 
 /* Details, then setup */
-let current = null;
 function sheet(m, back, title, lead, ...body) {
   dialog.style.setProperty('--c', COLOURS[m.purpose]);
   dialog.replaceChildren(
-    el('div', {className: 'top'}, el('div', {className: 'bar'}, el('button', {type: 'button', onclick: back || close}, back ? 'Back' : ''),
-      el('button', {type: 'button', onclick: close}, 'Close')), el('h2', {id: 'name', tabIndex: -1}, title), el('p', {}, lead)),
+    el('div', {className: 'bar'}, back ? el('button', {type: 'button', onclick: back}, 'Back') : '', el('button', {type: 'button', className: 'close', onclick: close}, 'Close')),
+    el('div', {className: 'top'}, el('h2', {id: 'name', tabIndex: -1}, title), el('p', {}, lead)),
     el('div', {className: 'body'}, ...body));
-  if (!back) dialog.querySelector('.bar button').remove(), dialog.querySelector('.bar').style.justifyContent = 'end';
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0; dialog.querySelector('h2').focus();
 }
 const close = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) close(); };
-dialog.onclose = () => { unpeek(); current = null; };
+dialog.onclose = () => { unpeek(); };
 
 function scoreRows(m) {
-  if (!m.scores) return [el('p', {className: 'fine'}, m.scoresFailed ? 'Scores could not be loaded just now.' : 'Looking for scores...')];
   if (!m.scores.length) return [el('p', {className: 'fine'}, 'No published score found for this model on Hugging Face.')];
   const from = s => (/model card/i.test(s.by) ? 'from the maker\'s model card' : s.by ? 'from ' + s.by : 'listed on Hugging Face');
   return [...m.scores.slice(0, 3).map(s => {
@@ -300,81 +217,36 @@ function scoreRows(m) {
 }
 const testNote = m => ({colab: 'Works on Colab', cpu: 'Model works, Colab GPU not tried yet'})[m.tested] || 'Not tested by us';
 function open(m) {
-  current = m;
-  const facts = [['Made by', m.maker], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
-    ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.licence] || m.licence || 'Not stated'], ['Our check', testNote(m)]];
-  const fits = m.size <= MAX_FILE;
+  const facts = [['Made by', m.base.split('/')[0]], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
+    ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.license] || m.license || 'Not stated'], ['Our check', testNote(m)]];
   sheet(m, null, m.name, m.purpose + '. ' + m.summary,
     el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
     el('h3', {}, 'Scores'), el('div', {className: 'scores'}, ...scoreRows(m)),
-    fits ? el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up') : el('p', {}, 'This file turned out too big for a free Colab GPU. Please pick another one.'),
+    el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up'),
     el('p', {className: 'fine', style: 'margin-top:14px;text-align:center'}, link(HF + m.repo, 'See it on Hugging Face')));
-  if (m.about) exact(m); if (!m.scores) score(m);
-}
-function redraw(m) { if (current === m && dialog.open && dialog.querySelector('.scores')) { const at = dialog.scrollTop; open(m); dialog.scrollTop = at; } }
-async function exact(m) {  // the real file size, once someone is interested
-  if (m.sizing) return; m.sizing = true;
-  try { const f = (await ask(`models/${m.repo}/tree/main`)).find(f => f.path === m.file); if (f && f.size) { m.size = f.size; m.about = false; redraw(m); } } catch { m.sizing = false; }
-}
-async function score(m) {
-  if (m.scoring) return; m.scoring = true; m.scoresFailed = false;
-  try {
-    m.scores = await scoresOf(m.base);
-    if (m.purpose === 'Coding') m.scores.sort((a, b) => (b.test === 'SWE-bench Verified') - (a.test === 'SWE-bench Verified'));
-  } catch { m.scoresFailed = true; }
-  m.scoring = false; if (m.scores || m.scoresFailed) { const box = current === m && dialog.querySelector('.scores'); if (box) box.replaceChildren(...scoreRows(m)); }
-}
-
-const codeFor = m => `${m.repo}/${m.file} | ${m.purpose} | ${(m.size / 1e9).toFixed(1)} GB${m.thinks ? ' | can think' : ''}`;
-function copy(field, done) {
-  field.select(); let ok = false;
-  try { ok = document.execCommand('copy'); } catch {}
-  if (!ok && navigator.clipboard) navigator.clipboard.writeText(field.value).catch(() => {});
-  done.textContent = 'Copied'; done.focus();
 }
 function setup(m) {
-  const own = !m.tested, notes = [];
+  const notes = [];
   if (m.note) { const li = el('li', {className: 'warn'}, m.note + ' Colab bans password cracking and denial-of-service attacks. '); li.append(link('https://research.google.com/colaboratory/faq.html', 'Read Google\'s rules')); notes.push(li); }
-  if (own) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
+  if (!m.tested) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
   notes.push(el('li', {}, 'Free GPUs are not guaranteed. Google can end a session at any time, and the chat goes with it.'),
     el('li', {}, 'Small models make mistakes. Check anything important.'));
   const steps = [el('li', {}, 'Open the notebook and sign in with your Google account.')];
-  let field, copyButton;
-  if (own) {
-    field = el('input', {readOnly: true, value: codeFor(m), ariaLabel: 'Setup code'});
-    copyButton = el('button', {type: 'button', onclick: () => copy(field, copyButton)}, 'Copy');
-    const li = el('li', {}); li.append('Paste this code into the ', el('b', {}, 'SETUP_CODE'), ' box. The button below copies it for you.', el('div', {className: 'code'}, field, copyButton)); steps.push(li);
-  }
   const run = el('li', {}); run.append('Click ', el('b', {}, 'Run all'), ' at the top. If Colab warns that Google did not write the notebook, choose ', el('b', {}, 'Run anyway'), '.');
   const wait = el('li', {}); wait.append(`Keep the tab open while ${gb(m)} downloads. The chat then appears on that page. To skip the download next time, tick `, el('b', {}, 'KEEP_IN_DRIVE'), ' before you click Run all.');
   steps.push(run, wait);
-  const go = link(COLAB + (own ? 'any-model' : m.id) + '.ipynb', own ? 'Copy code and open Colab' : 'Open Colab');
-  go.className = 'go'; if (own) go.onclick = () => copy(field, copyButton);
+  const go = link(COLAB + m.id + '.ipynb', 'Open Colab');
+  go.className = 'go';
   sheet(m, () => open(m), 'Set up ' + m.name, 'It takes a few minutes the first time.',
     el('h3', {}, 'Before you start'), el('ul', {}, ...notes), el('h3', {}, 'Steps'), el('ol', {}, ...steps), go);
 }
 
-/* Start with our own models, then add the live list */
-for (const t of TESTED) add({...t, maker: t.base.split('/')[0], size: t.size_gb * 1e9, licence: t.license});
-async function load() {
-  $('.retry').hidden = true; status.textContent = 'Finding more free models...';
-  try {
-    const live = await liveModels(new Set(TESTED.map(t => t.base.toLowerCase())), LIMIT - TESTED.length);
-    live.forEach(add); filters(); show(); settle();
-    status.textContent = `${models.length} models sized for a free Colab GPU. Live list from Hugging Face.`;
-  } catch {
-    status.textContent = `Hugging Face did not answer, so only our ${TESTED.length} tested models are shown.`; $('.retry').hidden = false;
-  }
-  for (const t of models.filter(m => m.tested && !m.downloads)) ask(`models/${t.repo}?${fields(['downloads'])}`).then(r => { t.downloads = r.downloads; }).catch(() => {});
-  const queue = models.filter(m => !m.scores), next = async () => { for (let m; m = queue.shift();) await score(m); };
-  next(); next(); next();
-}
-$('.retry').onclick = load;
+LIST.forEach(add);
 const pause = $('.pause'), label = () => { pause.textContent = moving ? 'Pause motion' : 'Start motion'; };
 pause.onclick = () => { moving = !moving; label(); };
 let wide = 0;
 new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; settle(); } }).observe(document.body);
-filters(); label(); settle(); requestAnimationFrame(tick); load();
+filters(); label(); settle(); requestAnimationFrame(tick);
 document.fonts.ready.then(settle);
 }
 </script>

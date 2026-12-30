@@ -17,8 +17,9 @@ To skip that download in later sessions, tick `KEEP_IN_DRIVE` in the notebook be
 ## How the website gets its models
 
 - The models in `models.json` come first. Each has its own notebook and says how far it was tested.
-- The rest are fetched from Hugging Face's public API when the page opens, with no key. `src/catalogue.js` keeps chat models from a short list of makers that come as one Q4_K_M file, use an engine type this llama.cpp release knows, and should fit a free T4. Models with their safety training removed are left out unless you add them to `models.json` yourself.
-- These have no notebook of their own. The page gives a setup code to paste into `notebooks/any-model.ipynb`.
+- The rest come from `refresh.mjs`, which reads Hugging Face's public list with no key and saves its picks in `catalogue.json`. It keeps chat models from a short list of makers that come as one Q4_K_M file, use an engine type this llama.cpp release knows, and should fit a free T4. Models with their safety training removed are left out unless you add them to `models.json` yourself.
+- A GitHub Action (`.github/workflows/refresh.yml`) runs this every day, builds a notebook for each model, and publishes the result. To run it now, open the repository's Actions tab, choose Refresh models, then Run workflow.
+- If Hugging Face can't be read, the run fails and the website keeps its last list. Models that leave the list lose their notebook.
 - Scores come from the evaluation results listed on each model's Hugging Face page, with a link to the source. A model without one says so.
 - Purposes for fetched models come from `families` in `models.json`, matched by name and written from the makers' own descriptions.
 
@@ -38,7 +39,7 @@ If you change the llama.cpp release in `src/runtime.py`, update `engine_architec
 
 - `models.json`: the list of models and their settings
 - `src/runtime.py`: what the notebook runs
-- `src/any_model.py`: reads the setup code in the general notebook
 - `src/chat.html`: the chat window
-- `src/site.html`, `src/catalogue.js`, `src/fonts/`: the website
+- `src/site.html`, `src/fonts/`: the website
+- `refresh.mjs`, `catalogue.json`: the daily model list
 - `notebooks/` and `docs/`: built files, do not edit by hand

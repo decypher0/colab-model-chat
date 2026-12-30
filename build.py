@@ -1,4 +1,5 @@
 """Builds the notebooks and the website from models.json. Run: python build.py"""
+import datetime
 import html
 import json
 import pathlib
@@ -8,8 +9,7 @@ ROOT = pathlib.Path(__file__).parent
 cfg = json.loads((ROOT / "models.json").read_text("utf-8"))
 runtime = (ROOT / "src/runtime.py").read_text("utf-8")
 chat = (ROOT / "src/chat.html").read_text("utf-8")
-any_model = (ROOT / "src/any_model.py").read_text("utf-8")
-catalogue = (ROOT / "src/catalogue.js").read_text("utf-8")
+found = json.loads((ROOT / "catalogue.json").read_text("utf-8"))  # made by refresh.mjs
 site = (ROOT / "src/site.html").read_text("utf-8")
 
 
@@ -48,21 +48,19 @@ def notebook(m):
     intro = (f"# {m['purpose']}: {m['name']}\n\n" + GO
              + f"The first run downloads about {m['size_gb']} GB into this Colab session, not your Google Drive. "
              + keep_notes(f"about {m['size_gb']} GB"))
+    if "tested" not in m:
+        intro += "\n\n**We have not tested this model.** If it does not start, pick another one on [the website](" + cfg["site_url"] + ")."
     if m["note"]:
         intro += f"\n\n**Please note:** {m['note']}"
-    model = {k: v for k, v in m.items() if k not in ("base", "tested", "params")}  # those are only for the website
+    model = {k: v for k, v in m.items() if k not in ("base", "tested", "params", "maker", "downloads", "scores")}  # those are only for the website
     if "template" in m:  # for model files that ship without their own chat template
         model["template"] = (ROOT / "src/templates" / m["template"]).read_text("utf-8")
     return page(m["id"], intro, KEEP + f"MODEL = {model!r}")
 
 
-def any_notebook():
-    intro = ("# Chat with the model you picked\n\n"
-             f"1. Paste the setup code from [the website]({cfg['site_url']}) into the **SETUP_CODE** box below.\n"
-             "2. Click **Run all** at the top of this page and wait a few minutes. The chat window appears below, on this page.\n\n"
-             "The first run downloads the model into this Colab session, not your Google Drive. " + keep_notes("up to 9.5 GB"))
-    return page("any-model", intro, "SETUP_CODE = \"\" # @param {type:\"string\"}\n" + KEEP
-                + f"SITE = {cfg['site_url']!r}\nPURPOSES = {cfg['purposes']!r}\n\n" + any_model)
+def fetched(m):
+    """Fill in what a model from the daily list needs, the same way as the ones in models.json."""
+    return {**m, **cfg["purposes"][m["purpose"]], "context": 16384, "note": "", "save_as": m["repo"].replace("/", "--") + "--" + m["file"]}
 
 
 def script(value):
@@ -76,16 +74,21 @@ def write(path, text):
     print("wrote", path.relative_to(ROOT))
 
 
-for m in cfg["models"]:
+models = [{**m, **found["own"].get(m["id"], {})} for m in cfg["models"]] + [fetched(m) for m in found["models"]]
+for m in models:
     write(f"notebooks/{m['id']}.ipynb", json.dumps(notebook(m), indent=1, ensure_ascii=False) + "\n")
-write("notebooks/any-model.ipynb", json.dumps(any_notebook(), indent=1, ensure_ascii=False) + "\n")
+for path in (ROOT / "notebooks").glob("*.ipynb"):
+    if path.stem not in {m["id"] for m in models}:
+        path.unlink()  # no longer on the website
+        print("removed", path.relative_to(ROOT))
 
-shown = ("id", "purpose", "name", "summary", "repo", "file", "base", "tested", "size_gb", "params", "license", "note")
-data = {"__MODELS__": [{k: m[k] for k in shown} for m in cfg["models"]], "__FAMILIES__": cfg["families"],
-        "__ENGINE__": cfg["engine_architectures"],
-        "__COLAB__": f"https://colab.research.google.com/github/{cfg['github_repo']}/blob/{cfg['branch']}/notebooks/"}
-page_html = site.replace("__SITE__", html.escape(cfg["site_name"])).replace("__REPO__", html.escape(cfg["github_repo"]))
-for key, value in data.items():
-    page_html = page_html.replace(key, script(value))
-write("docs/index.html", page_html.replace("__CATALOGUE__", catalogue))
+shown = ("id", "purpose", "name", "summary", "repo", "base", "tested", "size_gb", "params", "license", "note", "downloads", "scores")
+day = datetime.date.fromisoformat(found["updated"])
+page_html = site
+for key, value in {"SITE": html.escape(cfg["site_name"]), "REPO": html.escape(cfg["github_repo"]), "COUNT": str(len(models)),
+                   "UPDATED": f"{day.day} {day:%B %Y}",
+                   "COLAB": script(f"https://colab.research.google.com/github/{cfg['github_repo']}/blob/{cfg['branch']}/notebooks/"),
+                   "MODELS": script([{k: m[k] for k in shown if k in m} for m in models])}.items():
+    page_html = page_html.replace(f"__{key}__", value)
+write("docs/index.html", page_html)
 shutil.copytree(ROOT / "src/fonts", ROOT / "docs/fonts", dirs_exist_ok=True)

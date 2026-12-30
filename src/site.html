@@ -40,14 +40,14 @@ footer{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center;padding:8px m
 footer .status{margin-right:auto}
 footer a,footer button{display:inline-flex;align-items:center;min-height:44px}
 footer button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
-footer [hidden]{display:none}
 dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--panel);color:var(--ink);overflow-y:auto}
 dialog::backdrop{background:rgb(29 22 64/.55)}
 dialog[open]{animation:slide .28s cubic-bezier(.2,.8,.3,1)}@keyframes slide{from{transform:translateX(60px);opacity:0}}
-.top{background:var(--c);color:var(--dark);padding:16px 26px 26px}
-.bar{display:flex;justify-content:space-between;margin:0 -10px 22px}
+.top{background:var(--c);color:var(--dark);padding:14px 26px 26px}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;padding:8px 16px;background:var(--c);color:var(--dark)}
+.close{margin-left:auto}
 .bar button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:600}
-.top :focus-visible{outline-color:var(--dark)}
+.bar :focus-visible,.top :focus-visible{outline-color:var(--dark)}
 h2{font-size:36px;font-weight:800;line-height:1.03;letter-spacing:-.015em;margin:0 0 8px;overflow-wrap:anywhere}
 .top p{margin:0;font-size:18px;line-height:1.35}
 .body{padding:22px 26px 32px}
@@ -63,8 +63,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;margin:0}dt{color:va
 .body ul li.warn:first-child{padding:13px 16px}.body ul .warn{background:var(--soft);border:0;border-radius:14px;padding:13px 16px;margin-bottom:8px}
 ol{counter-reset:n}ol>li{counter-increment:n;position:relative;padding:3px 0 14px 46px}
 ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:var(--c);color:var(--dark);font-weight:700}
-.code{display:flex;gap:8px;margin-top:9px}.code input{flex:1;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;font:16px ui-monospace,Consolas,monospace}
-.code button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;font-weight:600}
 @media(max-width:700px){.hero{top:0;transform:translateX(-50%);padding:34px 18px 6px}.hero p{font-size:18px}.kinds button{padding:0 12px 0 10px;font-size:15px}
  dialog{inset:auto 0 0;width:100%;height:auto;max-height:92dvh;border-radius:24px 24px 0 0}@keyframes slide{from{transform:translateY(60px);opacity:0}}
  footer{padding-inline:18px}footer .status{width:100%}}
@@ -78,25 +76,21 @@ ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;heigh
 <div class="kinds" role="group" aria-label="Show one purpose"></div></div>
 <div class="pop" hidden></div>
 </main>
-<footer><span class="status" role="status">Finding more free models...</span><button type="button" class="retry" hidden>Try again</button>
+<footer><span class="status" role="status">__COUNT__ models sized for a free Colab GPU. List updated __UPDATED__.</span>
 <button type="button" class="pause">Pause motion</button>
 <a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a><a href="https://github.com/__REPO__">Code on GitHub</a></footer>
 <dialog aria-labelledby="name"></dialog>
 <noscript>This page needs JavaScript to list the models.</noscript>
 <script>
-const FAMILIES = __FAMILIES__, ENGINE = __ENGINE__;
-__CATALOGUE__
-</script>
-<script>
 {
-const TESTED = __MODELS__, COLAB = __COLAB__, LIMIT = 24;
+const LIST = __MODELS__, COLAB = __COLAB__, HF = 'https://huggingface.co/';
 const COLOURS = {'Everyday chat': '#ffd23f', 'Coding': '#ff7a59', 'Reasoning': '#6cc4ff', 'Writing': '#ffffff', 'Quick answers': '#5fe0b0', 'Ethical hacking': '#ff9ad5'};
 const LICENCES = {'apache-2.0': 'Apache 2.0', mit: 'MIT', gemma: 'Gemma terms', other: 'Maker\'s own terms'};
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const link = (href, text) => el('a', {href, target: '_blank', rel: 'noopener'}, text);
-const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog'), status = $('.status');
-const gb = m => (m.about ? 'about ' : '') + (m.size / 1e9).toFixed(1) + ' GB';
+const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog');
+const gb = m => m.size_gb.toFixed(1) + ' GB';
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.0', '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : Number(n).toLocaleString('en');
 
 const models = [];
@@ -199,23 +193,20 @@ function show() {
 }
 
 /* Details, then setup */
-let current = null;
 function sheet(m, back, title, lead, ...body) {
   dialog.style.setProperty('--c', COLOURS[m.purpose]);
   dialog.replaceChildren(
-    el('div', {className: 'top'}, el('div', {className: 'bar'}, el('button', {type: 'button', onclick: back || close}, back ? 'Back' : ''),
-      el('button', {type: 'button', onclick: close}, 'Close')), el('h2', {id: 'name', tabIndex: -1}, title), el('p', {}, lead)),
+    el('div', {className: 'bar'}, back ? el('button', {type: 'button', onclick: back}, 'Back') : '', el('button', {type: 'button', className: 'close', onclick: close}, 'Close')),
+    el('div', {className: 'top'}, el('h2', {id: 'name', tabIndex: -1}, title), el('p', {}, lead)),
     el('div', {className: 'body'}, ...body));
-  if (!back) dialog.querySelector('.bar button').remove(), dialog.querySelector('.bar').style.justifyContent = 'end';
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0; dialog.querySelector('h2').focus();
 }
 const close = () => dialog.close();
 dialog.onclick = e => { if (e.target === dialog) close(); };
-dialog.onclose = () => { unpeek(); current = null; };
+dialog.onclose = () => { unpeek(); };
 
 function scoreRows(m) {
-  if (!m.scores) return [el('p', {className: 'fine'}, m.scoresFailed ? 'Scores could not be loaded just now.' : 'Looking for scores...')];
   if (!m.scores.length) return [el('p', {className: 'fine'}, 'No published score found for this model on Hugging Face.')];
   const from = s => (/model card/i.test(s.by) ? 'from the maker\'s model card' : s.by ? 'from ' + s.by : 'listed on Hugging Face');
   return [...m.scores.slice(0, 3).map(s => {
@@ -226,81 +217,36 @@ function scoreRows(m) {
 }
 const testNote = m => ({colab: 'Works on Colab', cpu: 'Model works, Colab GPU not tried yet'})[m.tested] || 'Not tested by us';
 function open(m) {
-  current = m;
-  const facts = [['Made by', m.maker], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
-    ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.licence] || m.licence || 'Not stated'], ['Our check', testNote(m)]];
-  const fits = m.size <= MAX_FILE;
+  const facts = [['Made by', m.base.split('/')[0]], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
+    ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.license] || m.license || 'Not stated'], ['Our check', testNote(m)]];
   sheet(m, null, m.name, m.purpose + '. ' + m.summary,
     el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
     el('h3', {}, 'Scores'), el('div', {className: 'scores'}, ...scoreRows(m)),
-    fits ? el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up') : el('p', {}, 'This file turned out too big for a free Colab GPU. Please pick another one.'),
+    el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up'),
     el('p', {className: 'fine', style: 'margin-top:14px;text-align:center'}, link(HF + m.repo, 'See it on Hugging Face')));
-  if (m.about) exact(m); if (!m.scores) score(m);
-}
-function redraw(m) { if (current === m && dialog.open && dialog.querySelector('.scores')) { const at = dialog.scrollTop; open(m); dialog.scrollTop = at; } }
-async function exact(m) {  // the real file size, once someone is interested
-  if (m.sizing) return; m.sizing = true;
-  try { const f = (await ask(`models/${m.repo}/tree/main`)).find(f => f.path === m.file); if (f && f.size) { m.size = f.size; m.about = false; redraw(m); } } catch { m.sizing = false; }
-}
-async function score(m) {
-  if (m.scoring) return; m.scoring = true; m.scoresFailed = false;
-  try {
-    m.scores = await scoresOf(m.base);
-    if (m.purpose === 'Coding') m.scores.sort((a, b) => (b.test === 'SWE-bench Verified') - (a.test === 'SWE-bench Verified'));
-  } catch { m.scoresFailed = true; }
-  m.scoring = false; if (m.scores || m.scoresFailed) { const box = current === m && dialog.querySelector('.scores'); if (box) box.replaceChildren(...scoreRows(m)); }
-}
-
-const codeFor = m => `${m.repo}/${m.file} | ${m.purpose} | ${(m.size / 1e9).toFixed(1)} GB${m.thinks ? ' | can think' : ''}`;
-function copy(field, done) {
-  field.select(); let ok = false;
-  try { ok = document.execCommand('copy'); } catch {}
-  if (!ok && navigator.clipboard) navigator.clipboard.writeText(field.value).catch(() => {});
-  done.textContent = 'Copied'; done.focus();
 }
 function setup(m) {
-  const own = !m.tested, notes = [];
+  const notes = [];
   if (m.note) { const li = el('li', {className: 'warn'}, m.note + ' Colab bans password cracking and denial-of-service attacks. '); li.append(link('https://research.google.com/colaboratory/faq.html', 'Read Google\'s rules')); notes.push(li); }
-  if (own) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
+  if (!m.tested) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
   notes.push(el('li', {}, 'Free GPUs are not guaranteed. Google can end a session at any time, and the chat goes with it.'),
     el('li', {}, 'Small models make mistakes. Check anything important.'));
   const steps = [el('li', {}, 'Open the notebook and sign in with your Google account.')];
-  let field, copyButton;
-  if (own) {
-    field = el('input', {readOnly: true, value: codeFor(m), ariaLabel: 'Setup code'});
-    copyButton = el('button', {type: 'button', onclick: () => copy(field, copyButton)}, 'Copy');
-    const li = el('li', {}); li.append('Paste this code into the ', el('b', {}, 'SETUP_CODE'), ' box. The button below copies it for you.', el('div', {className: 'code'}, field, copyButton)); steps.push(li);
-  }
   const run = el('li', {}); run.append('Click ', el('b', {}, 'Run all'), ' at the top. If Colab warns that Google did not write the notebook, choose ', el('b', {}, 'Run anyway'), '.');
   const wait = el('li', {}); wait.append(`Keep the tab open while ${gb(m)} downloads. The chat then appears on that page. To skip the download next time, tick `, el('b', {}, 'KEEP_IN_DRIVE'), ' before you click Run all.');
   steps.push(run, wait);
-  const go = link(COLAB + (own ? 'any-model' : m.id) + '.ipynb', own ? 'Copy code and open Colab' : 'Open Colab');
-  go.className = 'go'; if (own) go.onclick = () => copy(field, copyButton);
+  const go = link(COLAB + m.id + '.ipynb', 'Open Colab');
+  go.className = 'go';
   sheet(m, () => open(m), 'Set up ' + m.name, 'It takes a few minutes the first time.',
     el('h3', {}, 'Before you start'), el('ul', {}, ...notes), el('h3', {}, 'Steps'), el('ol', {}, ...steps), go);
 }
 
-/* Start with our own models, then add the live list */
-for (const t of TESTED) add({...t, maker: t.base.split('/')[0], size: t.size_gb * 1e9, licence: t.license});
-async function load() {
-  $('.retry').hidden = true; status.textContent = 'Finding more free models...';
-  try {
-    const live = await liveModels(new Set(TESTED.map(t => t.base.toLowerCase())), LIMIT - TESTED.length);
-    live.forEach(add); filters(); show(); settle();
-    status.textContent = `${models.length} models sized for a free Colab GPU. Live list from Hugging Face.`;
-  } catch {
-    status.textContent = `Hugging Face did not answer, so only our ${TESTED.length} tested models are shown.`; $('.retry').hidden = false;
-  }
-  for (const t of models.filter(m => m.tested && !m.downloads)) ask(`models/${t.repo}?${fields(['downloads'])}`).then(r => { t.downloads = r.downloads; }).catch(() => {});
-  const queue = models.filter(m => !m.scores), next = async () => { for (let m; m = queue.shift();) await score(m); };
-  next(); next(); next();
-}
-$('.retry').onclick = load;
+LIST.forEach(add);
 const pause = $('.pause'), label = () => { pause.textContent = moving ? 'Pause motion' : 'Start motion'; };
 pause.onclick = () => { moving = !moving; label(); };
 let wide = 0;
 new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; settle(); } }).observe(document.body);
-filters(); label(); settle(); requestAnimationFrame(tick); load();
+filters(); label(); settle(); requestAnimationFrame(tick);
 document.fonts.ready.then(settle);
 }
 </script>
