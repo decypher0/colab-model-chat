@@ -2,44 +2,380 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Colab Model Chat</title>
-<meta name="description" content="Pick an open AI model by what you want to do, and chat with it free on Google Colab.">
+<title>Use AI models for free</title>
+<meta name="description" content="Pick an open AI model by what it is good at and chat with it free in your own Google Colab.">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#eef2f0;--card:#fff;--ink:#16211c;--dim:#52625a;--line:#cbd6d0;--go:#0b6b4b;--goink:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b2220;--ink:#e6ece9;--dim:#a0afa8;--line:#35403a;--go:#58c79a;--goink:#0c1a14}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
-main{max-width:860px;margin:auto;padding:56px 20px 72px}
-h1{font-size:clamp(30px,5.5vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:17ch;text-wrap:balance}
-h2{font-size:22px;margin:52px 0 14px}p{margin:0 0 12px;max-width:64ch}.dim{color:var(--dim)}
-.model{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:14px;display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center}
-.model h3{font-size:24px;line-height:1.2;margin:0 0 6px}.model p{margin:0 0 6px}.meta,.note{font-size:14px;color:var(--dim)}
-.btn{display:inline-block;background:var(--go);color:var(--goink);text-decoration:none;font-weight:600;border-radius:8px;padding:11px 18px;white-space:nowrap}
-.btn.off{background:none;color:var(--dim);border:1px dashed var(--line)}
-a{color:var(--go)}a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-ol,ul{padding-left:22px;margin:0}li{margin-bottom:9px;max-width:64ch}
-@media(max-width:620px){main{padding-top:36px}.model{grid-template-columns:1fr}.btn{text-align:center}}
+@font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#d8d0ff,#1d1640);--ink:light-dark(#1d1640,#f3f0ff);--dim:light-dark(#4c4378,#b9b0e3);
+ --panel:light-dark(#fff,#2a2158);--soft:light-dark(#efebff,#382d70);--line:light-dark(#c9c0f2,#4a3e8a);
+ --go:light-dark(#1d1640,#ffd23f);--goink:light-dark(#fff,#1d1640);--dark:#1d1640}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+main{flex:1 0 auto;position:relative;overflow:clip}
+.hero{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,100%);padding:20px;text-align:center}
+h1{font-size:clamp(44px,7.2vw,88px);font-weight:800;line-height:.98;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
+.hero p{margin:0 auto 18px;font-size:19px;max-width:34ch;text-wrap:balance}
+.kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.kinds button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px 0 12px;border:2px solid transparent;border-radius:99px;background:var(--panel);font-weight:500;font-size:16px}
+.kinds button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px light-dark(#1d1640,transparent)}
+.kinds [aria-pressed=true]{border-color:var(--ink)}
+.ball{position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);padding:0;border:0;background:none;border-radius:50%;will-change:transform}
+.ball span{display:grid;place-content:center;width:100%;height:100%;padding:7%;border-radius:50%;background:var(--c);color:var(--dark);
+ box-shadow:inset calc(var(--r)*-.13) calc(var(--r)*-.15) 0 rgb(29 22 64/.13);font-weight:600;line-height:1.05;text-align:center;overflow-wrap:anywhere;
+ font-size:max(13px,calc(var(--r)*.265));transition:transform .28s cubic-bezier(.3,1.5,.5,1),opacity .25s;animation:in .5s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes in{from{transform:scale(0)}}
+.ball:hover,.ball:focus-visible{z-index:3;outline:0}
+.ball:hover span,.ball:focus-visible span{transform:scale(1.14)}
+.ball:focus-visible span{outline:3px solid var(--ink);outline-offset:4px}
+.ball.off{pointer-events:none}.ball.off span{opacity:.13;transform:scale(.8)}
+.pop{position:absolute;z-index:4;left:0;top:0;width:270px;padding:16px 18px;border-radius:18px;background:var(--panel);pointer-events:none;box-shadow:0 10px 30px rgb(29 22 64/.28)}
+.pop[hidden]{display:none}
+.pop b{display:block;font-size:23px;line-height:1.1;font-weight:700;margin-bottom:5px}.pop p{margin:0 0 8px;line-height:1.35}.pop small{display:block;font-size:15px;color:var(--dim)}
+footer{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center;padding:8px max(20px,2vw);font-size:15px;color:var(--dim)}
+footer .status{margin-right:auto}
+footer a,footer button{display:inline-flex;align-items:center;min-height:44px}
+footer button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+footer [hidden]{display:none}
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--panel);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:rgb(29 22 64/.55)}
+dialog[open]{animation:slide .28s cubic-bezier(.2,.8,.3,1)}@keyframes slide{from{transform:translateX(60px);opacity:0}}
+.top{background:var(--c);color:var(--dark);padding:16px 26px 26px}
+.bar{display:flex;justify-content:space-between;margin:0 -10px 22px}
+.bar button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:600}
+.top :focus-visible{outline-color:var(--dark)}
+h2{font-size:36px;font-weight:800;line-height:1.03;letter-spacing:-.015em;margin:0 0 8px;overflow-wrap:anywhere}
+.top p{margin:0;font-size:18px;line-height:1.35}
+.body{padding:22px 26px 32px}
+h3{font-size:19px;font-weight:700;margin:26px 0 10px}.body>:first-child{margin-top:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;margin:0}dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.score{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:13px}.score b{font-size:19px;line-height:1.2}
+.score i{grid-column:1/-1;height:9px;border-radius:9px;background:var(--soft);overflow:hidden}.score i::before{content:"";display:block;height:100%;width:var(--v);background:var(--c);border-radius:9px}
+.score small,.fine{font-size:15px;color:var(--dim);line-height:1.4;margin:0}.score small{grid-column:1/-1}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:26px;padding:10px 18px;border:0;border-radius:16px;background:var(--go);color:var(--goink);font-size:19px;font-weight:700;text-decoration:none;text-align:center}
+.stick{box-shadow:0 0 0 16px var(--panel);position:sticky;bottom:16px;z-index:1}
+.body ul,.body ol{margin:0;padding:0;list-style:none}
+.body ul li{padding:10px 0;border-top:1px solid var(--line)}.body ul li:first-child{border:0;padding-top:0}
+.body ul li.warn:first-child{padding:13px 16px}.body ul .warn{background:var(--soft);border:0;border-radius:14px;padding:13px 16px;margin-bottom:8px}
+ol{counter-reset:n}ol>li{counter-increment:n;position:relative;padding:3px 0 14px 46px}
+ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:var(--c);color:var(--dark);font-weight:700}
+.code{display:flex;gap:8px;margin-top:9px}.code input{flex:1;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:inherit;font:16px ui-monospace,Consolas,monospace}
+.code button{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;font-weight:600}
+@media(max-width:700px){.hero{top:0;transform:translateX(-50%);padding:34px 18px 6px}.hero p{font-size:18px}.kinds button{padding:0 12px 0 10px;font-size:15px}
+ dialog{inset:auto 0 0;width:100%;height:auto;max-height:92dvh;border-radius:24px 24px 0 0}@keyframes slide{from{transform:translateY(60px);opacity:0}}
+ footer{padding-inline:18px}footer .status{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body><main>
-<h1>Pick a model for what you want to do</h1>
-<p>Each one opens as a notebook in your own Google Colab. It runs on Google's free GPU, and you chat with it right there.</p>
-<h2>Models</h2>
-<article class="model"><div><h3>Ethical hacking</h3><p>Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.</p><p class="meta">Qwen3 8B (Huihui abliterated v2), 5.0 GB download, Apache 2.0 licence</p><p class="note">This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test.</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/ethical-hacking-qwen3-8b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
-<article class="model"><div><h3>Coding</h3><p>Write, explain and debug code in most popular languages.</p><p class="meta">Qwen2.5 Coder 7B, 4.7 GB download, Apache 2.0 licence</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/coding-qwen2.5-coder-7b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
-<article class="model"><div><h3>Writing</h3><p>Draft stories, emails and posts, or improve something you already wrote.</p><p class="meta">Gemma 4 E4B, 5.0 GB download, Apache 2.0 licence</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/writing-gemma-4-e4b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
-<h2>How to start</h2>
-<ol>
-<li>Choose a model above. A Colab notebook opens, and you sign in with your Google account.</li>
-<li>Click Run all at the top of the notebook. If Colab warns that the notebook is not from Google, choose Run anyway.</li>
-<li>Wait a few minutes while the model downloads. The chat window then appears under the cell.</li>
-</ol>
-<h2>Good to know</h2>
-<ul>
-<li>Free GPUs are not guaranteed. Google sets the limits, and a session can end without warning.</li>
-<li>If the chat stops responding, click Run all again. While your session is still running, the chat comes back without a new download.</li>
-<li>When a session ends, the chat is gone and the model downloads again next time. To skip that download, tick KEEP_IN_DRIVE in the notebook, which uses about 5 GB of your Google Drive.</li>
-<li>Your messages go to the model in your own Colab session, not to this website.</li>
-<li>Colab does not allow password cracking, denial-of-service attacks or connecting to remote proxies. See <a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a>.</li>
-<li>These are small models and they make mistakes. Check anything important.</li>
-</ul>
-</main></body></html>
+<body>
+<main>
+<div class="hero"><h1>Use AI models for free</h1>
+<p>Pick one and chat with it in your own Google Colab. Bigger ball, bigger model.</p>
+<div class="kinds" role="group" aria-label="Show one purpose"></div></div>
+<div class="pop" hidden></div>
+</main>
+<footer><span class="status" role="status">Finding more free models...</span><button type="button" class="retry" hidden>Try again</button>
+<button type="button" class="pause">Pause motion</button>
+<a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a><a href="https://github.com/decypher0/colab-model-chat">Code on GitHub</a></footer>
+<dialog aria-labelledby="name"></dialog>
+<noscript>This page needs JavaScript to list the models.</noscript>
+<script>
+const FAMILIES = [{"match": "coder|codestral|devstral|[-_]code|ornith", "purpose": "Coding", "summary": "Write, fix and explain code."}, {"match": "reasoning|thinking|[-_]r1|math", "purpose": "Reasoning", "summary": "Works through maths, logic and hard questions step by step."}, {"match": "minicpm5-2b", "purpose": "Reasoning", "summary": "Maths and code problems from a small download."}, {"match": "granite", "purpose": "Reasoning", "summary": "Step by step problems and long work documents."}, {"match": "", "max": 2300000000.0, "purpose": "Quick answers", "summary": "Small and fast. Good for simple questions, weaker on facts."}, {"match": "gemma", "purpose": "Writing", "summary": "Drafts, rewrites and ideas in many languages."}, {"match": "lfm", "purpose": "Everyday chat", "summary": "Follows instructions and tidies text. Weaker on facts and code."}, {"match": "nemotron", "purpose": "Everyday chat", "summary": "Natural conversation and following instructions."}, {"match": "smollm", "purpose": "Everyday chat", "summary": "Light all-round chat in six languages."}, {"match": "", "purpose": "Everyday chat", "summary": "An all-rounder for questions, explanations and ideas."}], ENGINE = ["llama", "llama4", "deci", "falcon", "grok", "gpt2", "gptj", "gptneox", "mpt", "baichuan", "starcoder", "refact", "bloom", "stablelm", "qwen", "qwen2", "qwen2moe", "qwen2vl", "sensenova_u1", "qwen3", "flint", "qwen3moe", "clover_moe", "qwen3next", "qwen3vl", "qwen3vlmoe", "qwen35", "qwen35moe", "clef", "clef-omni", "qwen4exp", "phi2", "phi3", "phimoe", "plamo", "plamo2", "plamo3", "codeshell", "orion", "internlm2", "minicpm", "minicpm3", "gemma", "gemma2", "gemma3", "gemma3n", "gemma4", "starcoder2", "mamba", "mamba2", "maple", "jamba", "falcon-h1", "xverse", "command-r", "cohere2", "cohere2moe", "dbrx", "olmo", "olmo2", "olmoe", "muse-glimmer", "muse-spark", "openelm", "arctic", "deepseek", "deepseek2", "deepseek32", "deepseek4", "deepseek41", "xing4_0", "chatglm", "glm4", "glm4moe", "glm-dsa", "bitnet", "jais", "jais2", "nemotron", "nemotron_h", "nemotron_h_moe", "metis16", "exaone", "exaone4", "exaone-moe", "rwkv6", "rwkv6qwen2", "rwkv7", "arwkv7", "granite", "granitemoe", "granitehybrid", "graniteswitch", "granite_swa", "chameleon", "plm", "bailingmoe", "bailingmoe2", "bailingmoe3", "dots1", "dots3note", "arcee", "afmoe", "minicpm5_moe", "laguna", "ernie4_5", "ernie4_5-moe", "hunyuan-moe", "hunyuan-dense", "hunyuan_vl", "hy_v3", "hy_v4", "hy_v4_flash", "smollm3", "gpt-oss", "lfm2", "lfm2moe", "lfm3", "zaya1", "dream", "smallthinker", "llada", "llada-moe", "seed_oss", "grovemoe", "apertus", "minimax-01", "hrm_text", "limite", "minimax-m2", "minimax-m3", "cogvlm", "rnd1", "mistral3", "eagle3", "mistral4", "mistral-large4", "mimo2", "step35", "spark2_5", "maincoder", "maion-coder", "kimi-linear", "kimi-k3", "kimi-k31", "raon1", "glm5-next", "talkie", "mellum", "nanbeige", "k2-horizon", "beam", "ergo", "kolibri1", "ricursive", "inkling2", "inkling2_loop", "domynedge"];
+// Picks the models the website offers, from Hugging Face's public list. No account or key needed.
+const HF = 'https://huggingface.co/';
+// Makers and well-known converters only: anyone can upload to Hugging Face, and nobody here reviews each file.
+const MAKERS = ['Qwen', 'unsloth', 'bartowski', 'ggml-org', 'ibm-granite', 'mistralai', 'LiquidAI', 'openbmb', 'nvidia', 'ornith-ai', 'HuggingFaceTB'];
+const MAX_PARAMS = 14.5e9;   // about 9 GB at Q4_K_M, which leaves room for the chat on a free T4
+const MAX_FILE = 9.5e9;
+const MIN_CONTEXT = 16384;   // what the notebook asks the engine for
+const MAX_AGE = 20 * 30 * 864e5;
+const Q4 = /^(?!mmproj)[\w.-]*q4_k_m\.gguf$/i;
+// Not chat models, or models that need pictures or sound, which this chat can't send.
+const SKIP = /embed|rerank|guard|judge|classif|router|switch|image|video|flux|wan\d|ocr|whisper|asr|tts|audio|voxtral|speech|omni|vision|transcri|extract|chart2|-rag|-tool|\bbase\b|draft|mtp|medgemma|translate|persona|[-_](vl|v|o)[-_\d]|\dv-|\/d1-/i;
+// Models with their safety training removed are only offered when added to models.json by hand.
+const UNREVIEWED = /ablit|uncensor|heretic|obliterat|nsfw|jailbr/i;
+
+const tagged = (m, prefix) => ((m.tags || []).find(t => t.startsWith(prefix)) || '').slice(prefix.length);
+const tidy = id => id.split('/').pop().replace(/-gguf$/i, '').replace(/^NVIDIA-/i, '')
+  .replace(/[-_](instruct|it|chat)(?=[-_]|$)/ig, '').replace(/[-_](2[3-9](0[1-9]|1[0-2])|20\d{4})(?=[-_]|$)/g, '').replace(/-(bf16|fp8|fp16)$/i, '').replace(/[-_]+/g, ' ')
+  .replace(/^[a-z](?=[a-z]+ \d)/, c => c.toUpperCase()).replace(/(\d)b\b/g, '$1B');
+
+function purposeOf(names, params) {
+  const family = FAMILIES.find(f => new RegExp(f.match, 'i').test(names) && !(params > (f.max || Infinity)));
+  return {purpose: family.purpose, summary: family.summary};
+}
+
+function toModel(m) {
+  const g = m.gguf || {}, file = (m.siblings || []).map(s => s.rfilename).find(f => Q4.test(f));
+  const base = tagged(m, 'base_model:quantized:') || m.id.replace(/-gguf$/i, ''), names = m.id + ' ' + base;
+  if (!file || m.gated || !g.chat_template || SKIP.test(names) || UNREVIEWED.test(names)) return null;
+  if (!ENGINE.includes(g.architecture) || !(g.total > 1e9 && g.total <= MAX_PARAMS) || !(g.context_length >= MIN_CONTEXT)) return null;
+  if (Date.now() - Date.parse(m.createdAt) > MAX_AGE) return null;
+  return {repo: m.id, file, base, name: tidy(base), ...purposeOf(base, g.total), maker: base.split('/')[0], params: g.total, downloads: m.downloads, likes: m.likes,
+    licence: tagged(m, 'license:'), thinks: g.chat_template.includes('enable_thinking'), size: g.total * .62, about: true};
+}
+
+function choose(raw, known, limit) {
+  const best = new Map();
+  for (const m of raw.map(toModel)) {
+    if (!m || known.has(m.base.toLowerCase())) continue;
+    const key = m.base.toLowerCase(), old = best.get(key), own = x => x.repo.split('/')[0] === x.maker;
+    if (!old || own(m) > own(old) || own(m) === own(old) && m.downloads > old.downloads) best.set(key, m);
+  }
+  const perMaker = {};
+  return [...best.values()].sort((a, b) => b.downloads - a.downloads)
+    .filter(m => (perMaker[m.maker] = (perMaker[m.maker] || 0) + 1) <= 4).slice(0, limit);
+}
+
+const ask = async path => {
+  const r = await fetch(HF + 'api/' + path, {signal: AbortSignal.timeout(15000)});
+  if (!r.ok) throw new Error('Hugging Face answered ' + r.status);
+  return r.json();
+};
+const fields = names => names.map(n => 'expand[]=' + n).join('&');
+
+async function liveModels(known, limit) {
+  const want = fields(['downloads', 'likes', 'gguf', 'gated', 'tags', 'siblings', 'createdAt']);
+  const lists = await Promise.allSettled(MAKERS.map(a => ask(`models?filter=gguf&author=${a}&sort=downloads&direction=-1&limit=50&${want}`)));
+  const ok = lists.filter(l => l.status === 'fulfilled');
+  if (!ok.length) throw lists[0].reason;
+  return choose(ok.flatMap(l => l.value), known, limit);
+}
+
+// Scores people can make sense of. Everything else on a model page is left out.
+const TESTS = [['TIGER-Lab/MMLU-Pro', 'mmlu_pro', 'General knowledge', 'MMLU-Pro'], ['Idavidrein/gpqa', 'diamond', 'Hard science', 'GPQA Diamond'],
+  ['SWE-bench/SWE-bench_Verified', '', 'Fixing real code', 'SWE-bench Verified'], ['MathArena/aime_2026', '', 'Contest maths', 'AIME 2026'], ['openai/gsm8k', '', 'School maths', 'GSM8K']];
+function toScores(results) {
+  return TESTS.flatMap(([id, task, label, test]) => {
+    const hit = (results || []).find(r => r.data && r.data.dataset.id === id && (!task || r.data.dataset.task_id === task)
+      && r.data.value > 1 && r.data.value <= 100);  // some entries use 0 to 1, so skip what can't be read safely
+    if (!hit) return [];
+    const s = hit.data.source || {};
+    return [{label, test, value: Math.round(hit.data.value), by: s.name || '', url: /^https:\/\//.test(s.url || '') ? s.url : '', community: !!hit.pullRequest}];
+  });
+}
+const scoresOf = async base => toScores((await ask(`models/${base}?${fields(['evalResults'])}`)).evalResults);
+
+</script>
+<script>
+{
+const TESTED = [{"id": "ethical-hacking-qwen3-8b", "purpose": "Ethical hacking", "name": "Qwen3 8B (Huihui abliterated v2)", "summary": "Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.", "repo": "mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF", "file": "Huihui-Qwen3-8B-abliterated-v2.Q4_K_M.gguf", "base": "huihui-ai/Huihui-Qwen3-8B-abliterated-v2", "tested": "colab", "size_gb": 5.0, "params": 8190735360, "license": "Apache 2.0", "note": "This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test."}, {"id": "coding-qwen2.5-coder-7b", "purpose": "Coding", "name": "Qwen2.5 Coder 7B", "summary": "Write, explain and debug code in most popular languages.", "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF", "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", "base": "Qwen/Qwen2.5-Coder-7B-Instruct", "tested": "cpu", "size_gb": 4.7, "params": 7615616512, "license": "Apache 2.0", "note": ""}, {"id": "writing-gemma-4-e4b", "purpose": "Writing", "name": "Gemma 4 E4B", "summary": "Draft stories, emails and posts, or improve something you already wrote.", "repo": "unsloth/gemma-4-E4B-it-GGUF", "file": "gemma-4-E4B-it-Q4_K_M.gguf", "base": "google/gemma-4-E4B-it", "tested": "cpu", "size_gb": 5.0, "params": 7518069290, "license": "Apache 2.0", "note": ""}], COLAB = "https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/", LIMIT = 24;
+const COLOURS = {'Everyday chat': '#ffd23f', 'Coding': '#ff7a59', 'Reasoning': '#6cc4ff', 'Writing': '#ffffff', 'Quick answers': '#5fe0b0', 'Ethical hacking': '#ff9ad5'};
+const LICENCES = {'apache-2.0': 'Apache 2.0', mit: 'MIT', gemma: 'Gemma terms', other: 'Maker\'s own terms'};
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const link = (href, text) => el('a', {href, target: '_blank', rel: 'noopener'}, text);
+const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog'), status = $('.status');
+const gb = m => (m.about ? 'about ' : '') + (m.size / 1e9).toFixed(1) + ' GB';
+const big = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.0', '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : Number(n).toLocaleString('en');
+
+const models = [];
+let shown = '', held = null, moving = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* The floating balls */
+let W = 0, H = 0, box = {};
+const radius = p => { const t = Math.min(1, Math.sqrt(p / 13.5e9)); return innerWidth <= 700 ? 34 + 26 * t : 34 + 50 * t; };
+function measure() {
+  for (const m of models) { m.r = radius(m.params); m.ball.style.setProperty('--r', m.r + 'px'); }
+  const phone = innerWidth <= 700, need = models.reduce((s, m) => s + 3.15 * (m.r + 5) ** 2, 0) / (phone ? .62 : .5);
+  W = main.clientWidth;
+  const heroArea = hero.offsetHeight * (phone ? W : hero.offsetWidth);
+  main.style.minHeight = Math.max(420, (need + heroArea) / W) + 'px';
+  H = main.clientHeight;
+  box = {l: hero.offsetLeft, t: hero.offsetTop, w: hero.offsetWidth, h: hero.offsetHeight};
+  box.l -= box.w / 2; if (!phone) box.t -= box.h / 2;
+}
+function apart(limit) {
+  for (let i = 0; i < models.length; i++) for (let j = i + 1; j < models.length; j++) {
+    const a = models[i], b = models[j], dx = b.x - a.x || .01, dy = b.y - a.y, d = Math.hypot(dx, dy), gap = a.r + b.r + 7 - d;
+    if (gap <= 0) continue;
+    const push = Math.min(gap, limit), nx = dx / d, ny = dy / d, share = a === held ? 0 : b === held ? 1 : .5;
+    a.x -= nx * push * share; a.y -= ny * push * share; b.x += nx * push * (1 - share); b.y += ny * push * (1 - share);
+    const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (v < 0) { a.vx += v * nx; a.vy += v * ny; b.vx -= v * nx; b.vy -= v * ny; }
+  }
+  for (const m of models) {
+    if (m === held) continue;
+    const {l, t, w, h} = box, r = m.r + 4;
+    if (m.x > l - r && m.x < l + w + r && m.y > t - r && m.y < t + h + r) {  // go round the headline
+      const ways = [[l - r - m.x, 0, l], [l + w + r - m.x, 0, W - l - w], [0, t - r - m.y, t], [0, t + h + r - m.y, H - t - h]]
+        .filter(q => q[2] >= 2 * r).sort((p, q) => Math.abs(p[0] + p[1]) - Math.abs(q[0] + q[1]));
+      if (ways[0]) {
+        const [x, y] = ways[0], cut = Math.min(1, limit / (Math.abs(x + y) || 1));
+        m.x += x * cut; m.y += y * cut;
+        if (x) m.vx = Math.sign(x) * Math.abs(m.vx); else m.vy = Math.sign(y) * Math.abs(m.vy);
+      }
+    }
+    if (m.x < r) { m.x = r; m.vx = Math.abs(m.vx); } if (m.x > W - r) { m.x = W - r; m.vx = -Math.abs(m.vx); }
+    if (m.y < r) { m.y = r; m.vy = Math.abs(m.vy); } if (m.y > H - r) { m.y = H - r; m.vy = -Math.abs(m.vy); }
+  }
+}
+function paint() { for (const m of models) m.ball.style.transform = `translate(${m.x - m.r}px,${m.y - m.r}px)`; }
+function settle() { measure(); for (let i = 0; i < 400; i++) apart(i < 300 ? 12 : 1e4); paint(); }
+let before = 0;
+function tick(now) {
+  const dt = Math.min(.05, (now - before) / 1000); before = now;
+  if (moving && !dialog.open) {
+    for (const m of models) {
+      if (m === held) continue;
+      m.turn += (Math.random() - .5) * dt * 2;
+      m.vx += Math.cos(m.turn) * 8 * dt; m.vy += Math.sin(m.turn) * 8 * dt;
+      const s = Math.hypot(m.vx, m.vy) || 1, to = Math.min(20, Math.max(9, s)) / s;
+      m.vx *= to; m.vy *= to; m.x += m.vx * dt; m.y += m.vy * dt;
+    }
+    apart(60 * dt); paint();
+  }
+  requestAnimationFrame(tick);
+}
+
+/* What a model is for, on hover or keyboard focus */
+function peek(m) {
+  held = m;
+  pop.replaceChildren(el('b', {}, m.purpose), el('p', {}, m.summary),
+    el('small', {}, big(m.params) + ' parameters, ' + gb(m)), ...(m.scores || []).slice(0, 1).map(s => el('small', {}, `${s.label}: ${s.value} of 100`)));
+  pop.hidden = false;
+  const w = pop.offsetWidth, h = pop.offsetHeight, r = m.r * 1.14 + 10;
+  const inside = (v, max) => Math.max(8, Math.min(max - 8, v)), seen = main.getBoundingClientRect(), y0 = Math.max(0, -seen.top), y1 = Math.min(H, innerHeight - seen.top);
+  // Try all four sides and take the one that covers least of the ball and the headline.
+  const over = (x, y, q) => Math.max(0, Math.min(x + w, q.l + q.w) - Math.max(x, q.l)) * Math.max(0, Math.min(y + h, q.t + q.h) - Math.max(y, q.t));
+  const self = {l: m.x - r, t: m.y - r, w: 2 * r, h: 2 * r};
+  const [x, y] = [[m.x - w / 2, m.y - r - h], [m.x - w / 2, m.y + r], [m.x + r, m.y - h / 2], [m.x - r - w, m.y - h / 2]]
+    .map(([x, y]) => [inside(x, W - w), y0 + inside(y - y0, y1 - y0 - h)]).map(q => [...q, over(...q, self) * 3 + over(...q, box)]).sort((p, q) => p[2] - q[2])[0];
+  pop.style.transform = `translate(${x}px,${y}px)`;
+}
+function unpeek() { held = null; pop.hidden = true; }
+
+function add(m) {
+  const ball = el('button', {type: 'button', className: 'ball', ariaLabel: `${m.name}. ${m.purpose}: ${m.summary}`}, el('span', {}, m.name.replace(/ \(.*\)/, '')));
+  ball.style.setProperty('--c', COLOURS[m.purpose]);
+  ball.firstChild.style.animationDelay = Math.random() * .5 + 's';
+  const a = Math.random() * 6.28;
+  Object.assign(m, {ball, x: Math.random() * main.clientWidth, y: Math.random() * main.clientHeight, vx: Math.cos(a) * 14, vy: Math.sin(a) * 14, turn: a});
+  ball.onpointerenter = e => { if (e.pointerType === 'mouse') peek(m); };
+  ball.onpointerleave = unpeek; ball.onblur = unpeek;
+  ball.onfocus = () => { if (ball.matches(':focus-visible')) peek(m); };
+  ball.onclick = () => open(m);
+  models.push(m); main.insertBefore(ball, pop);
+}
+function filters() {
+  $('.kinds').replaceChildren(...Object.keys(COLOURS).filter(k => models.some(m => m.purpose === k)).map(k => {
+    const b = el('button', {type: 'button', ariaPressed: String(k === shown), onclick: () => { shown = shown === k ? '' : k; show(); }}, k);
+    b.dataset.kind = k; b.style.setProperty('--c', COLOURS[k]); return b;
+  }));
+}
+function show() {
+  for (const b of $('.kinds').children) b.ariaPressed = String(b.dataset.kind === shown);
+  for (const m of models) { const off = !!shown && m.purpose !== shown; m.ball.classList.toggle('off', off); m.ball.tabIndex = off ? -1 : 0; }
+}
+
+/* Details, then setup */
+let current = null;
+function sheet(m, back, title, lead, ...body) {
+  dialog.style.setProperty('--c', COLOURS[m.purpose]);
+  dialog.replaceChildren(
+    el('div', {className: 'top'}, el('div', {className: 'bar'}, el('button', {type: 'button', onclick: back || close}, back ? 'Back' : ''),
+      el('button', {type: 'button', onclick: close}, 'Close')), el('h2', {id: 'name', tabIndex: -1}, title), el('p', {}, lead)),
+    el('div', {className: 'body'}, ...body));
+  if (!back) dialog.querySelector('.bar button').remove(), dialog.querySelector('.bar').style.justifyContent = 'end';
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0; dialog.querySelector('h2').focus();
+}
+const close = () => dialog.close();
+dialog.onclick = e => { if (e.target === dialog) close(); };
+dialog.onclose = () => { unpeek(); current = null; };
+
+function scoreRows(m) {
+  if (!m.scores) return [el('p', {className: 'fine'}, m.scoresFailed ? 'Scores could not be loaded just now.' : 'Looking for scores...')];
+  if (!m.scores.length) return [el('p', {className: 'fine'}, 'No published score found for this model on Hugging Face.')];
+  const from = s => (/model card/i.test(s.by) ? 'from the maker\'s model card' : s.by ? 'from ' + s.by : 'listed on Hugging Face');
+  return [...m.scores.slice(0, 3).map(s => {
+    const src = el('small', {}, s.test + ', '); src.append(s.url ? link(s.url, from(s)) : from(s));
+    const bar = el('i'); bar.style.setProperty('--v', s.value + '%');
+    return el('div', {className: 'score'}, el('span', {}, s.label), el('b', {}, String(s.value)), bar, src);
+  }), el('p', {className: 'fine'}, 'Out of 100, for the full-size model. The compressed copy you run may score lower.' + (m.scores.some(s => s.community) ? ' Hugging Face users added some of these to the model page.' : ''))];
+}
+const testNote = m => ({colab: 'Works on Colab', cpu: 'Model works, Colab GPU not tried yet'})[m.tested] || 'Not tested by us';
+function open(m) {
+  current = m;
+  const facts = [['Made by', m.maker], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
+    ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.licence] || m.licence || 'Not stated'], ['Our check', testNote(m)]];
+  const fits = m.size <= MAX_FILE;
+  sheet(m, null, m.name, m.purpose + '. ' + m.summary,
+    el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
+    el('h3', {}, 'Scores'), el('div', {className: 'scores'}, ...scoreRows(m)),
+    fits ? el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up') : el('p', {}, 'This file turned out too big for a free Colab GPU. Please pick another one.'),
+    el('p', {className: 'fine', style: 'margin-top:14px;text-align:center'}, link(HF + m.repo, 'See it on Hugging Face')));
+  if (m.about) exact(m); if (!m.scores) score(m);
+}
+function redraw(m) { if (current === m && dialog.open && dialog.querySelector('.scores')) { const at = dialog.scrollTop; open(m); dialog.scrollTop = at; } }
+async function exact(m) {  // the real file size, once someone is interested
+  if (m.sizing) return; m.sizing = true;
+  try { const f = (await ask(`models/${m.repo}/tree/main`)).find(f => f.path === m.file); if (f && f.size) { m.size = f.size; m.about = false; redraw(m); } } catch { m.sizing = false; }
+}
+async function score(m) {
+  if (m.scoring) return; m.scoring = true; m.scoresFailed = false;
+  try {
+    m.scores = await scoresOf(m.base);
+    if (m.purpose === 'Coding') m.scores.sort((a, b) => (b.test === 'SWE-bench Verified') - (a.test === 'SWE-bench Verified'));
+  } catch { m.scoresFailed = true; }
+  m.scoring = false; if (m.scores || m.scoresFailed) { const box = current === m && dialog.querySelector('.scores'); if (box) box.replaceChildren(...scoreRows(m)); }
+}
+
+const codeFor = m => `${m.repo}/${m.file} | ${m.purpose} | ${(m.size / 1e9).toFixed(1)} GB${m.thinks ? ' | can think' : ''}`;
+function copy(field, done) {
+  field.select(); let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(field.value).catch(() => {});
+  done.textContent = 'Copied'; done.focus();
+}
+function setup(m) {
+  const own = !m.tested, notes = [];
+  if (m.note) { const li = el('li', {className: 'warn'}, m.note + ' Colab bans password cracking and denial-of-service attacks. '); li.append(link('https://research.google.com/colaboratory/faq.html', 'Read Google\'s rules')); notes.push(li); }
+  if (own) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
+  notes.push(el('li', {}, 'Free GPUs are not guaranteed. Google can end a session at any time, and the chat goes with it.'),
+    el('li', {}, 'Small models make mistakes. Check anything important.'));
+  const steps = [el('li', {}, 'Open the notebook and sign in with your Google account.')];
+  let field, copyButton;
+  if (own) {
+    field = el('input', {readOnly: true, value: codeFor(m), ariaLabel: 'Setup code'});
+    copyButton = el('button', {type: 'button', onclick: () => copy(field, copyButton)}, 'Copy');
+    const li = el('li', {}); li.append('Paste this code into the ', el('b', {}, 'SETUP_CODE'), ' box. The button below copies it for you.', el('div', {className: 'code'}, field, copyButton)); steps.push(li);
+  }
+  const run = el('li', {}); run.append('Click ', el('b', {}, 'Run all'), ' at the top. If Colab warns that Google did not write the notebook, choose ', el('b', {}, 'Run anyway'), '.');
+  const wait = el('li', {}); wait.append(`Keep the tab open while ${gb(m)} downloads. The chat then appears on that page. To skip the download next time, tick `, el('b', {}, 'KEEP_IN_DRIVE'), ' before you click Run all.');
+  steps.push(run, wait);
+  const go = link(COLAB + (own ? 'any-model' : m.id) + '.ipynb', own ? 'Copy code and open Colab' : 'Open Colab');
+  go.className = 'go'; if (own) go.onclick = () => copy(field, copyButton);
+  sheet(m, () => open(m), 'Set up ' + m.name, 'It takes a few minutes the first time.',
+    el('h3', {}, 'Before you start'), el('ul', {}, ...notes), el('h3', {}, 'Steps'), el('ol', {}, ...steps), go);
+}
+
+/* Start with our own models, then add the live list */
+for (const t of TESTED) add({...t, maker: t.base.split('/')[0], size: t.size_gb * 1e9, licence: t.license});
+async function load() {
+  $('.retry').hidden = true; status.textContent = 'Finding more free models...';
+  try {
+    const live = await liveModels(new Set(TESTED.map(t => t.base.toLowerCase())), LIMIT - TESTED.length);
+    live.forEach(add); filters(); show(); settle();
+    status.textContent = `${models.length} models sized for a free Colab GPU. Live list from Hugging Face.`;
+  } catch {
+    status.textContent = `Hugging Face did not answer, so only our ${TESTED.length} tested models are shown.`; $('.retry').hidden = false;
+  }
+  for (const t of models.filter(m => m.tested && !m.downloads)) ask(`models/${t.repo}?${fields(['downloads'])}`).then(r => { t.downloads = r.downloads; }).catch(() => {});
+  const queue = models.filter(m => !m.scores), next = async () => { for (let m; m = queue.shift();) await score(m); };
+  next(); next(); next();
+}
+$('.retry').onclick = load;
+const pause = $('.pause'), label = () => { pause.textContent = moving ? 'Pause motion' : 'Start motion'; };
+pause.onclick = () => { moving = !moving; label(); };
+let wide = 0;
+new ResizeObserver(() => { if (innerWidth !== wide) { wide = innerWidth; settle(); } }).observe(document.body);
+filters(); label(); settle(); requestAnimationFrame(tick); load();
+document.fonts.ready.then(settle);
+}
+</script>
+</body></html>

@@ -2,6 +2,7 @@
   "site_name": "Colab Model Chat",
   "github_repo": "decypher0/colab-model-chat",
   "branch": "main",
+  "site_url": "https://decypher0.github.io/colab-model-chat/",
   "models": [
     {
       "id": "ethical-hacking-qwen3-8b",
@@ -10,6 +11,7 @@
       "summary": "Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.",
       "repo": "mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF",
       "file": "Huihui-Qwen3-8B-abliterated-v2.Q4_K_M.gguf",
+      "params": 8190735360,
       "size_gb": 5.0,
       "context": 16384,
       "thinking": true,
@@ -17,7 +19,9 @@
       "license": "Apache 2.0",
       "note": "This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test.",
       "system": "You are a patient ethical hacking tutor. Teach interactively: explain one idea at a time in plain words, show a small example, then ask the learner a question or give a short exercise before moving on. Keep practice to systems the learner owns or is authorised to test, such as local labs, CTFs and deliberately vulnerable machines. Always explain how to detect and fix the weakness too.",
-      "starters": ["Teach me how a port scan works", "Explain SQL injection and how to fix it", "Quiz me on Linux permissions"]
+      "starters": ["Teach me how a port scan works", "Explain SQL injection and how to fix it", "Quiz me on Linux permissions"],
+      "base": "huihui-ai/Huihui-Qwen3-8B-abliterated-v2",
+      "tested": "colab"
     },
     {
       "id": "coding-qwen2.5-coder-7b",
@@ -26,13 +30,16 @@
       "summary": "Write, explain and debug code in most popular languages.",
       "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
       "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+      "params": 7615616512,
       "size_gb": 4.7,
       "context": 16384,
       "thinking": false,
       "license": "Apache 2.0",
       "note": "",
       "system": "You are a careful programming assistant. Give working code, explain the important parts briefly, and say when you are unsure.",
-      "starters": ["Write a Python script that renames files by date", "Explain async and await with an example", "Help me find a bug in my code"]
+      "starters": ["Write a Python script that renames files by date", "Explain async and await with an example", "Help me find a bug in my code"],
+      "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "tested": "cpu"
     },
     {
       "id": "writing-gemma-4-e4b",
@@ -41,13 +48,92 @@
       "summary": "Draft stories, emails and posts, or improve something you already wrote.",
       "repo": "unsloth/gemma-4-E4B-it-GGUF",
       "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+      "params": 7518069290,
       "size_gb": 5.0,
       "context": 16384,
       "thinking": false,
       "license": "Apache 2.0",
       "note": "",
       "system": "You are a helpful writing partner. Match the tone the user asks for and avoid cliches. Only when the user shares their own writing for feedback, suggest one concrete improvement.",
-      "starters": ["Write a short story set on a night train", "Make this email friendlier", "Give me ten title ideas for my blog post"]
+      "starters": ["Write a short story set on a night train", "Make this email friendlier", "Give me ten title ideas for my blog post"],
+      "base": "google/gemma-4-E4B-it",
+      "tested": "cpu"
     }
-  ]
+  ],
+  "purposes": {
+    "Everyday chat": {
+      "system": "You are a helpful, friendly assistant. Answer clearly in plain words, and say when you are unsure.",
+      "starters": ["Explain black holes simply", "Plan a cheap weekend trip", "Help me decide between two options"]
+    },
+    "Coding": {
+      "system": "You are a careful programming assistant. Give working code, explain the important parts briefly, and say when you are unsure.",
+      "starters": ["Write a Python script that renames files by date", "Explain async and await with an example", "Help me find a bug in my code"]
+    },
+    "Writing": {
+      "system": "You are a helpful writing partner. Match the tone the user asks for and avoid cliches. Only when the user shares their own writing for feedback, suggest one concrete improvement.",
+      "starters": ["Write a short story set on a night train", "Make this email friendlier", "Give me ten title ideas for my blog post"]
+    },
+    "Reasoning": {
+      "system": "You are a careful problem solver. Work through problems step by step, check your result, and say when you are unsure.",
+      "starters": ["Solve a logic puzzle with me", "Check my maths step by step", "Compare two plans and find the weak points"]
+    },
+    "Quick answers": {
+      "system": "You are a quick assistant. Keep answers short and clear, and say when you are unsure.",
+      "starters": ["Summarise a paragraph I paste", "Give me five dinner ideas", "Explain a word with an example"]
+    }
+  },
+  "families": [
+    {
+      "match": "coder|codestral|devstral|[-_]code|ornith",
+      "purpose": "Coding",
+      "summary": "Write, fix and explain code."
+    },
+    {
+      "match": "reasoning|thinking|[-_]r1|math",
+      "purpose": "Reasoning",
+      "summary": "Works through maths, logic and hard questions step by step."
+    },
+    {
+      "match": "minicpm5-2b",
+      "purpose": "Reasoning",
+      "summary": "Maths and code problems from a small download."
+    },
+    {
+      "match": "granite",
+      "purpose": "Reasoning",
+      "summary": "Step by step problems and long work documents."
+    },
+    {
+      "match": "",
+      "max": 2300000000.0,
+      "purpose": "Quick answers",
+      "summary": "Small and fast. Good for simple questions, weaker on facts."
+    },
+    {
+      "match": "gemma",
+      "purpose": "Writing",
+      "summary": "Drafts, rewrites and ideas in many languages."
+    },
+    {
+      "match": "lfm",
+      "purpose": "Everyday chat",
+      "summary": "Follows instructions and tidies text. Weaker on facts and code."
+    },
+    {
+      "match": "nemotron",
+      "purpose": "Everyday chat",
+      "summary": "Natural conversation and following instructions."
+    },
+    {
+      "match": "smollm",
+      "purpose": "Everyday chat",
+      "summary": "Light all-round chat in six languages."
+    },
+    {
+      "match": "",
+      "purpose": "Everyday chat",
+      "summary": "An all-rounder for questions, explanations and ideas."
+    }
+  ],
+  "engine_architectures": ["llama", "llama4", "deci", "falcon", "grok", "gpt2", "gptj", "gptneox", "mpt", "baichuan", "starcoder", "refact", "bloom", "stablelm", "qwen", "qwen2", "qwen2moe", "qwen2vl", "sensenova_u1", "qwen3", "flint", "qwen3moe", "clover_moe", "qwen3next", "qwen3vl", "qwen3vlmoe", "qwen35", "qwen35moe", "clef", "clef-omni", "qwen4exp", "phi2", "phi3", "phimoe", "plamo", "plamo2", "plamo3", "codeshell", "orion", "internlm2", "minicpm", "minicpm3", "gemma", "gemma2", "gemma3", "gemma3n", "gemma4", "starcoder2", "mamba", "mamba2", "maple", "jamba", "falcon-h1", "xverse", "command-r", "cohere2", "cohere2moe", "dbrx", "olmo", "olmo2", "olmoe", "muse-glimmer", "muse-spark", "openelm", "arctic", "deepseek", "deepseek2", "deepseek32", "deepseek4", "deepseek41", "xing4_0", "chatglm", "glm4", "glm4moe", "glm-dsa", "bitnet", "jais", "jais2", "nemotron", "nemotron_h", "nemotron_h_moe", "metis16", "exaone", "exaone4", "exaone-moe", "rwkv6", "rwkv6qwen2", "rwkv7", "arwkv7", "granite", "granitemoe", "granitehybrid", "graniteswitch", "granite_swa", "chameleon", "plm", "bailingmoe", "bailingmoe2", "bailingmoe3", "dots1", "dots3note", "arcee", "afmoe", "minicpm5_moe", "laguna", "ernie4_5", "ernie4_5-moe", "hunyuan-moe", "hunyuan-dense", "hunyuan_vl", "hy_v3", "hy_v4", "hy_v4_flash", "smollm3", "gpt-oss", "lfm2", "lfm2moe", "lfm3", "zaya1", "dream", "smallthinker", "llada", "llada-moe", "seed_oss", "grovemoe", "apertus", "minimax-01", "hrm_text", "limite", "minimax-m2", "minimax-m3", "cogvlm", "rnd1", "mistral3", "eagle3", "mistral4", "mistral-large4", "mimo2", "step35", "spark2_5", "maincoder", "maion-coder", "kimi-linear", "kimi-k3", "kimi-k31", "raon1", "glm5-next", "talkie", "mellum", "nanbeige", "k2-horizon", "beam", "ergo", "kolibri1", "ricursive", "inkling2", "inkling2_loop", "domynedge"]
 }
