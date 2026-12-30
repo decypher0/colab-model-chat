@@ -8,6 +8,15 @@ A website that lists open AI models by purpose. Each model opens as a notebook i
 2. Click Run all at the top (or Runtime > Run all) and wait a few minutes.
 3. Chat in the window that appears under the cell.
 
+## Ask about a file
+
+Click Attach in the chat, or drop a file on it. PDF, Word (.docx), Excel (.xlsx), CSV, text and code files work, up to 5 files of 20 MB each. Pictures and scanned pages are not read.
+
+- Files stay in the visitor's own Colab session. New chat or Remove takes them out of the chat.
+- A short file is given to the model in full. A long one is read in parts of about 5,000 tokens: the model makes notes on each part for the question, then answers from the notes. It reads at most 12 parts per question, very roughly 100 pages, and a line under the answer says what was and wasn't read.
+- For CSV and Excel files, row counts, totals and averages are calculated from every row and given to the model with the text.
+- Reading a PDF downloads one pinned library (pypdfium2) into the notebook's own folder. It is never installed, so it can't clash with Colab's packages.
+
 ## If the chat stops responding
 
 Click Run all again. While the Colab session is still running, the chat comes back and nothing is downloaded again. Once Colab has ended the session, its disk is gone, so the chat is lost and the model has to download again.

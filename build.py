@@ -18,7 +18,8 @@ def cell(kind, text, **extra):
             **({"execution_count": None, "outputs": []} if kind == "code" else {})}
 
 
-GO = ("Click **Run all** at the top of this page and wait a few minutes. The chat window appears below, on this page.\n\n")
+GO = ("Click **Run all** at the top of this page and wait a few minutes. The chat window appears below, on this page.\n\n"
+      "To ask about a file, click **Attach** in the chat. PDF, Word, Excel, CSV, text and code files work, and they stay in your Colab session.\n\n")
 
 
 def keep_notes(size):

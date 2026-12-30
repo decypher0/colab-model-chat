@@ -21,7 +21,11 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
 #cmc .off[hidden]{display:none}#cmc .off span{flex:1}#cmc button:disabled{opacity:.5;cursor:default}
 #cmc form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
 #cmc textarea{flex:1;resize:none;height:44px;max-height:160px;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-#cmc form button{height:44px;background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+#cmc form button{height:44px}#cmc .send{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+#cmc .files{padding:8px 14px 0;border-top:1px solid var(--line);max-height:170px;overflow-y:auto}#cmc .files[hidden]{display:none}#cmc .files:not([hidden])+form{border-top:0}
+#cmc .file{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:5px 6px 5px 11px;margin-bottom:6px;font-size:14px}
+#cmc .file span{flex:1;min-width:0;overflow-wrap:anywhere}#cmc .file small{display:block}#cmc .file small.err{color:var(--bad)}#cmc .file button{font-size:13px;padding:3px 9px}
+#cmc .me small{display:block}#cmc.drop{outline:2px dashed var(--go);outline-offset:-5px}
 #cmc label{font-size:13px;color:var(--dim);display:flex;gap:5px;align-items:center;white-space:nowrap}
 </style>
 <div id="cmc">
@@ -29,14 +33,15 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
   <label class="think"><input type="checkbox"> Think first</label><button type="button" class="new">New chat</button></header>
  <div class="log" aria-live="polite"></div>
  <div class="off" role="status" hidden><span></span><button type="button">Try again</button></div>
- <form><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button>Send</button></form>
+ <div class="files" hidden></div>
+ <form><button type="button" class="attach">Attach</button><input type="file" multiple hidden><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button class="send">Send</button></form>
 </div>
 <script>
 (() => {
 const M = __MODEL__;
 const root = document.getElementById('cmc'), $ = s => root.querySelector(s);
-const log = $('.log'), box = $('textarea'), send = $('form button'), status = $('.status');
-let chat = [], busy = false, stopped = false, jobId = 0, round = 0;
+const log = $('.log'), box = $('textarea'), send = $('.send'), tray = $('.files'), picker = $('input[type=file]'), status = $('.status');
+let chat = [], files = [], busy = false, stopped = false, jobId = 0, round = 0;
 let online = false, connecting = false, pending = '', tries = 0, timer = 0;
 $('.name').textContent = M.purpose + ': ' + M.name;
 if (!M.thinking) $('.think').remove();
@@ -106,7 +111,7 @@ async function connect() {
   catch (e) { offline(e); return; }
   finally { connecting = false; }
   online = true; tries = 0; $('.off').hidden = true; setBusy(false);
-  chat = s.messages;
+  chat = s.messages; files = [...s.files, ...files.filter(f => !f.id)]; showFiles(); watch();
   if (chat.length) draw(); else welcome();
   const last = chat.filter(m => m.role === 'user').pop();
   if (pending && !(last && last.content === pending)) {
@@ -115,83 +120,164 @@ async function connect() {
   }
   if (s.job) follow(chat[chat.length - 1].content, s.job); else pending = '';
 }
+function mine(m) {
+  const e = el('div', 'me', m.content);
+  if (m.files && m.files.length) e.append(el('small', '', 'With ' + m.files.join(', ')));
+  return e;
+}
 function draw() {
   log.replaceChildren();
   for (const m of chat) {
-    if (m.role === 'user') { log.append(el('div', 'me', m.content)); continue; }
+    if (m.role === 'user') { log.append(mine(m)); continue; }
     const ai = el('div', 'ai'); ai.innerHTML = render(m.content); log.append(ai);
+    if (m.note) ai.append(el('p', 'note', m.note));
   }
   log.scrollTop = log.scrollHeight;
 }
 function welcome() {
   log.replaceChildren();
   const w = el('div', 'ai');
-  w.append(el('p', '', 'The model is ready. Ask anything, or start with one of these:'));
+  w.append(el('p', '', 'The model is ready. Ask anything, attach a file to ask about it, or start with one of these:'));
   const s = el('div', 'starters');
   for (const t of M.starters) { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { box.value = t; box.focus(); }; s.append(b); }
   w.append(s); if (M.note) { const n = el('p', 'note', M.note); n.style.marginTop = '14px'; w.append(n); }
   log.append(w);
 }
-function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : online ? 'Ready' : 'Not connected'; send.disabled = $('.new').disabled = !online; }
+function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : online ? 'Ready' : 'Not connected'; $('.new').disabled = $('.attach').disabled = !online; send.disabled = !online || !on && waiting(); }
 function ask(text) {
   if (!chat.length) log.replaceChildren();
-  chat.push({role: 'user', content: text});
-  log.append(el('div', 'me', text));
+  chat.push({role: 'user', content: text, files: files.filter(f => f.state === 'ready').map(f => f.name)});
+  log.append(mine(chat[chat.length - 1]));
   pending = text;
   follow(text, 0);
 }
 // Shows a reply as it is written. With a job number it picks up a reply that is already under way.
 async function follow(text, job) {
-  const mine = ++round;
+  const turn = ++round;
   const ai = el('div', 'ai'), body = el('div'), det = el('details'), thought = el('div');
   det.append(el('summary', '', 'Thinking'), thought);
   body.textContent = '...'; ai.append(body); log.append(ai); log.scrollTop = log.scrollHeight;
-  let answer = '', think = '', err = '', trimmed = false;
+  let answer = '', think = '', err = '', note = '', trimmed = false;
   stopped = false; jobId = job; setBusy(true);
   try {
     if (!job) {
       const t = $('.think input');
       const started = await call('send', [JSON.stringify(chat), !!(t && t.checked)]);
-      if (mine !== round) return;
+      if (turn !== round) return;
       jobId = started.id;
     }
     if (stopped) await call('stop', [jobId]);
     for (;;) {
       // Python counts characters by code point, so count the same way here.
       const r = await call('poll', [jobId, [...answer].length, [...think].length]);
-      if (mine !== round) return;
+      if (turn !== round) return;
       if (r.gone) throw lost('slow');
       const low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
       if (r.thought) { think += r.thought; thought.textContent = think; if (!det.parentNode) ai.prepend(det); }
+      if (r.step && !answer) body.textContent = r.step;
       if (r.text) { answer += r.text; body.innerHTML = render(answer); }
       if (low) log.scrollTop = log.scrollHeight;
-      if (r.done) { err = r.error; trimmed = r.trimmed; break; }
+      if (r.done) { err = r.error; trimmed = r.trimmed; note = r.note; break; }
       await new Promise(f => setTimeout(f, 250));
     }
   } catch (e) {
-    if (mine !== round) return;
+    if (turn !== round) return;
     if (e.why) { offline(e); return; }  // the reply carries on in Colab, and connect() picks it up
     err = e.message || String(e);
   }
   pending = '';
   if (!answer) body.textContent = '';
-  if (answer) chat.push({role: 'assistant', content: answer});
+  if (answer) { chat.push({role: 'assistant', content: answer, note}); if (note) ai.append(el('p', 'note', note)); }
   else { chat.pop(); if (!box.value) box.value = text; }
   if (err) ai.append(el('p', 'err', err));
   else if (!answer) ai.append(el('p', 'note', stopped ? 'Stopped.' : 'The model ran out of room before answering. Try turning off "Think first".'));
   if (trimmed) ai.append(el('p', 'note', 'This chat is long, so the model no longer sees its oldest messages.'));
   setBusy(false); log.scrollTop = log.scrollHeight;
 }
+// Files go to this Colab session in small pieces, the size Colab's own upload uses, and are read there.
+const PIECE = 100 * 1024, MAX_MB = 20;
+const waiting = () => files.some(f => f.state === 'sending' || f.state === 'reading');
+function showFiles() {
+  tray.replaceChildren(); tray.hidden = !files.length;
+  for (const f of files) {
+    const row = el('div', 'file'), name = el('span', '', f.name), x = el('button', '', 'Remove');
+    const text = f.state === 'reading' ? 'Reading...' : f.detail;
+    if (text) name.append(el('small', f.state === 'error' ? 'err' : '', text));
+    x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + f.name);
+    x.onclick = () => { files = files.filter(o => o !== f); showFiles(); if (f.id) call('remove', [f.id]).catch(() => {}); };
+    row.append(name, x); tray.append(row);
+  }
+  if (files.some(f => f.state !== 'error')) { const n = el('p', 'note', 'Used for every question until you remove it. Stays in your Colab session.'); n.style.margin = '0 0 2px'; tray.append(n); }
+  box.placeholder = files.some(f => f.state === 'ready') ? 'Ask about your file.' : HINT;
+  setBusy(busy);
+}
+const HINT = box.placeholder;
+let watching = false;
+async function watch() {
+  if (watching) return;
+  watching = true;
+  try {
+    while (online && files.some(f => f.state === 'reading')) {
+      const now = (await call('files')).files;
+      for (const f of files) if (f.state === 'reading') Object.assign(f, now.find(n => n.id === f.id) || {state: 'error', detail: 'This file was lost. Attach it again.'});
+      showFiles();
+      await new Promise(f => setTimeout(f, 400));
+    }
+  } catch (e) { offline(e); }
+  finally { watching = false; }
+}
+async function upload(file) {
+  const f = {id: 0, name: file.name, state: 'sending', detail: 'Sending...'};
+  const fail = why => { f.id = 0; f.state = 'error'; f.detail = why; showFiles(); };
+  files.push(f); showFiles();
+  if (file.size > MAX_MB * 1e6) return fail('Files can be up to ' + MAX_MB + ' MB.');
+  try {
+    const r = await call('upload', [file.name, file.size]);
+    if (r.error) return fail(r.error);
+    f.id = r.id;
+    let next = 0, sent = 0;
+    const worker = async () => {
+      while (next < file.size && files.includes(f)) {
+        const at = next; next += PIECE;
+        const bytes = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+        if ((await call('piece', [f.id, at, btoa(String.fromCharCode.apply(null, bytes))])).gone) { next = file.size; return; }
+        sent += bytes.length;
+        const small = tray.children[files.indexOf(f)];
+        f.detail = 'Sending ' + Math.round(sent / file.size * 100) + '%';
+        if (small) small.querySelector('small').textContent = f.detail;
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (!files.includes(f)) { call('remove', [f.id]).catch(() => {}); return; }
+    if (sent < file.size) return fail('The upload was interrupted. Attach it again.');
+    f.state = 'reading'; showFiles(); watch();
+  } catch (e) {
+    if (files.includes(f)) fail('The upload was interrupted. Attach it again.');
+    if (e.why) offline(e);
+  }
+}
+async function addFiles(list) {
+  if (!online) return;
+  for (const f of files) if (f.state === 'error' && f.id) call('remove', [f.id]).catch(() => {});
+  files = files.filter(f => f.state !== 'error');  // old problems make way for the new files
+  for (const file of [...list]) await upload(file);
+}
+$('.attach').onclick = () => picker.click();
+picker.onchange = () => { const list = [...picker.files]; picker.value = ''; addFiles(list); };
+const carries = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+root.ondragover = e => { if (carries(e)) { e.preventDefault(); root.classList.add('drop'); } };
+root.ondragleave = e => { if (!root.contains(e.relatedTarget)) root.classList.remove('drop'); };
+root.ondrop = e => { if (carries(e)) { e.preventDefault(); root.classList.remove('drop'); addFiles(e.dataTransfer.files); } };
 $('form').onsubmit = e => {
   e.preventDefault();
   if (!online) return;
   if (busy) { stopped = true; if (jobId) call('stop', [jobId]).catch(() => {}); return; }
-  const text = box.value.trim(); if (!text) return;
+  const text = box.value.trim(); if (!text || waiting()) return;
   box.value = ''; ask(text);
 };
 box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && online) $('form').requestSubmit(); } };
 $('.new').onclick = async () => {
-  round++; chat = []; pending = ''; setBusy(false); welcome(); box.focus();
+  round++; chat = []; files = []; pending = ''; showFiles(); setBusy(false); welcome(); box.focus();
   try { await call('reset'); } catch (e) { offline(e); }
 };
 $('.off button').onclick = () => { tries = 0; connect(); };
