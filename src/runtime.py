@@ -6,6 +6,7 @@ WORK = os.environ.get("CMC_WORK", "/content/colab-model-chat")
 URL = "http://127.0.0.1:8177"  # only reachable inside this Colab machine
 MAX_REPLY = 4096
 DRIVE = os.environ.get("CMC_DRIVE", "/content/drive/MyDrive")
+FILE = MODEL.get("save_as", MODEL["file"])  # two makers can use the same file name
 MODEL_URL = f"https://huggingface.co/{MODEL['repo']}/resolve/main/{MODEL['file']}"
 
 
@@ -126,11 +127,11 @@ def copy_file(source, target, label):
 
 
 def fetch_model(folder):
-    path = WORK + "/models/" + MODEL["file"]
+    path = WORK + "/models/" + FILE
     if os.path.exists(path):
         say("The model is already in this Colab session. No download needed.")
         return path
-    saved = folder and os.path.join(folder, MODEL["file"])
+    saved = folder and os.path.join(folder, FILE)
     if saved and os.path.exists(saved):
         if os.path.getsize(saved) == (model_size() or os.path.getsize(saved)):
             say("Copying the model from your Google Drive. No download needed...")
@@ -149,7 +150,7 @@ def fetch_model(folder):
 
 def keep_in_drive(folder, path):
     """Returns a line to show under the chat."""
-    saved = os.path.join(folder, MODEL["file"])
+    saved = os.path.join(folder, FILE)
     size = os.path.getsize(path)
     if os.path.exists(saved) and os.path.getsize(saved) == size:
         return "The model is in your Google Drive, in the folder Colab Model Chat."
@@ -181,7 +182,7 @@ def engine_record():
 
 
 def engine_ready():
-    return healthy() and engine_record().get("model") == MODEL["file"]
+    return healthy() and engine_record().get("model") == FILE
 
 
 def stop_old_engine():
@@ -215,7 +216,7 @@ def start_engine(binary, model_path):
         # Its own session, so stopping the cell or restarting Python does not take the loaded model down.
         proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
     with open(WORK + "/engine.json", "w") as f:
-        json.dump({"pid": proc.pid, "model": MODEL["file"]}, f)
+        json.dump({"pid": proc.pid, "model": FILE}, f)
     for _ in range(300):
         if healthy():
             return
@@ -375,7 +376,7 @@ def main():
     from IPython.display import HTML, clear_output, display
     os.makedirs(WORK, exist_ok=True)
     folder = connect_drive()
-    path = WORK + "/models/" + MODEL["file"]
+    path = WORK + "/models/" + FILE
     if engine_ready():
         say("The model is still running. Opening the chat...")
     else:
