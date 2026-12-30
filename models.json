@@ -46,7 +46,7 @@
       "thinking": false,
       "license": "Apache 2.0",
       "note": "",
-      "system": "You are a helpful writing partner. Match the tone the user asks for, avoid cliches, and offer one concrete improvement when you review their text.",
+      "system": "You are a helpful writing partner. Match the tone the user asks for and avoid cliches. Only when the user shares their own writing for feedback, suggest one concrete improvement.",
       "starters": ["Write a short story set on a night train", "Make this email friendlier", "Give me ten title ideas for my blog post"]
     }
   ]

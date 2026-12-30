@@ -147,8 +147,8 @@ def generate(j, messages, think):
         messages, j["trimmed"] = fit(messages)
         body = {"messages": [{"role": "system", "content": MODEL["system"]}] + messages,
                 "stream": True, "max_tokens": MAX_REPLY, "temperature": 0.7, "top_p": 0.9}
-        if MODEL["thinking"]:
-            body["chat_template_kwargs"] = {"enable_thinking": think}
+        # Always say so: some models (Gemma 4) think by default when this is left out.
+        body["chat_template_kwargs"] = {"enable_thinking": bool(think and MODEL["thinking"])}
         with post("/v1/chat/completions", body) as r:
             for raw in r:
                 if j["stop"]:
