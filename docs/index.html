@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colab Model Chat</title>
+<meta name="description" content="Pick an open AI model by what you want to do, and chat with it free on Google Colab.">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#16211c;--dim:#52625a;--line:#cbd6d0;--go:#0b6b4b;--goink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b2220;--ink:#e6ece9;--dim:#a0afa8;--line:#35403a;--go:#58c79a;--goink:#0c1a14}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:56px 20px 72px}
+h1{font-size:clamp(30px,5.5vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:17ch;text-wrap:balance}
+h2{font-size:22px;margin:52px 0 14px}p{margin:0 0 12px;max-width:64ch}.dim{color:var(--dim)}
+.model{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:14px;display:grid;grid-template-columns:1fr auto;gap:8px 28px;align-items:center}
+.model h3{font-size:24px;line-height:1.2;margin:0 0 6px}.model p{margin:0 0 6px}.meta,.note{font-size:14px;color:var(--dim)}
+.btn{display:inline-block;background:var(--go);color:var(--goink);text-decoration:none;font-weight:600;border-radius:8px;padding:11px 18px;white-space:nowrap}
+.btn.off{background:none;color:var(--dim);border:1px dashed var(--line)}
+a{color:var(--go)}a:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+ol,ul{padding-left:22px;margin:0}li{margin-bottom:9px;max-width:64ch}
+@media(max-width:620px){main{padding-top:36px}.model{grid-template-columns:1fr}.btn{text-align:center}}
+</style>
+</head>
+<body><main>
+<h1>Pick a model for what you want to do</h1>
+<p>Each one opens as a notebook in your own Google Colab. It runs on Google's free GPU, and you chat with it right there.</p>
+<h2>Models</h2>
+<article class="model"><div><h3>Ethical hacking</h3><p>Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.</p><p class="meta">Qwen3 8B (Huihui abliterated v2), 5.0 GB download, Apache 2.0 licence</p><p class="note">This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test.</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/ethical-hacking-qwen3-8b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
+<article class="model"><div><h3>Coding</h3><p>Write, explain and debug code in most popular languages.</p><p class="meta">Qwen2.5 Coder 7B, 4.7 GB download, Apache 2.0 licence</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/coding-qwen2.5-coder-7b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
+<article class="model"><div><h3>Writing</h3><p>Draft stories, emails and posts, or improve something you already wrote.</p><p class="meta">Gemma 4 E4B, 5.0 GB download, Apache 2.0 licence</p></div><a class="btn" href="https://colab.research.google.com/github/decypher0/colab-model-chat/blob/main/notebooks/writing-gemma-4-e4b.ipynb" target="_blank" rel="noopener">Open in Colab</a></article>
+<h2>How to start</h2>
+<ol>
+<li>Choose a model above. A Colab notebook opens, and you sign in with your Google account.</li>
+<li>Click Run all at the top of the notebook. If Colab warns that the notebook is not from Google, choose Run anyway.</li>
+<li>Wait a few minutes while the model downloads. The chat window then appears under the cell.</li>
+</ol>
+<h2>Good to know</h2>
+<ul>
+<li>Free GPUs are not guaranteed. Google sets the limits, and a session can end without warning.</li>
+<li>When a session ends, the chat is gone and the model downloads again next time. Copy anything you want to keep.</li>
+<li>Your messages go to the model in your own Colab session, not to this website.</li>
+<li>Colab does not allow password cracking, denial-of-service attacks or connecting to remote proxies. See <a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a>.</li>
+<li>These are small models and they make mistakes. Check anything important.</li>
+</ul>
+</main></body></html>

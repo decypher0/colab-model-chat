@@ -1,0 +1,53 @@
+{
+  "site_name": "Colab Model Chat",
+  "github_repo": "decypher0/colab-model-chat",
+  "branch": "main",
+  "models": [
+    {
+      "id": "ethical-hacking-qwen3-8b",
+      "purpose": "Ethical hacking",
+      "name": "Qwen3 8B (Huihui abliterated v2)",
+      "summary": "Learn security step by step: networks, web flaws, Linux, and how attacks are found and fixed.",
+      "repo": "mradermacher/Huihui-Qwen3-8B-abliterated-v2-GGUF",
+      "file": "Huihui-Qwen3-8B-abliterated-v2.Q4_K_M.gguf",
+      "size_gb": 5.0,
+      "context": 16384,
+      "thinking": true,
+      "template": "qwen3.jinja",
+      "license": "Apache 2.0",
+      "note": "This model has reduced safety filters, and its makers advise against giving it to minors. Check its answers, and only test systems you own or have permission to test.",
+      "system": "You are a patient ethical hacking tutor. Teach interactively: explain one idea at a time in plain words, show a small example, then ask the learner a question or give a short exercise before moving on. Keep practice to systems the learner owns or is authorised to test, such as local labs, CTFs and deliberately vulnerable machines. Always explain how to detect and fix the weakness too.",
+      "starters": ["Teach me how a port scan works", "Explain SQL injection and how to fix it", "Quiz me on Linux permissions"]
+    },
+    {
+      "id": "coding-qwen2.5-coder-7b",
+      "purpose": "Coding",
+      "name": "Qwen2.5 Coder 7B",
+      "summary": "Write, explain and debug code in most popular languages.",
+      "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+      "file": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+      "size_gb": 4.7,
+      "context": 16384,
+      "thinking": false,
+      "license": "Apache 2.0",
+      "note": "",
+      "system": "You are a careful programming assistant. Give working code, explain the important parts briefly, and say when you are unsure.",
+      "starters": ["Write a Python script that renames files by date", "Explain async and await with an example", "Help me find a bug in my code"]
+    },
+    {
+      "id": "writing-gemma-4-e4b",
+      "purpose": "Writing",
+      "name": "Gemma 4 E4B",
+      "summary": "Draft stories, emails and posts, or improve something you already wrote.",
+      "repo": "unsloth/gemma-4-E4B-it-GGUF",
+      "file": "gemma-4-E4B-it-Q4_K_M.gguf",
+      "size_gb": 5.0,
+      "context": 16384,
+      "thinking": false,
+      "license": "Apache 2.0",
+      "note": "",
+      "system": "You are a helpful writing partner. Match the tone the user asks for, avoid cliches, and offer one concrete improvement when you review their text.",
+      "starters": ["Write a short story set on a night train", "Make this email friendlier", "Give me ten title ideas for my blog post"]
+    }
+  ]
+}

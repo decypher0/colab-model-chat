@@ -1,0 +1,4 @@
+__pycache__/
+*.docx
+Colab_Model_Chat_Platform_PRD.md
+colab_model_chat_backend_starter.ipynb

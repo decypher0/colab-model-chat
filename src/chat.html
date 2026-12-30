@@ -1,0 +1,137 @@
+<style>
+#cmc{--bg:#fff;--soft:#f1f4f2;--ink:#1b2420;--dim:#5d6b64;--line:#d5ddd8;--go:#0b6b4b;--goink:#fff;--bad:#a3261b;
+ box-sizing:border-box;height:640px;max-width:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+ border:1px solid var(--line);border-radius:10px;font:15px/1.55 system-ui,sans-serif;overflow:hidden}
+html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--line:#35403a;--go:#58c79a;--goink:#0c1a14;--bad:#ff9d92}
+#cmc *{box-sizing:border-box}
+#cmc header{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+#cmc header div{flex:1;min-width:0}#cmc header b{display:block}#cmc small,#cmc .note{color:var(--dim);font-size:13px}
+#cmc button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 12px}
+#cmc button:focus-visible,#cmc textarea:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+#cmc .log{flex:1;overflow-y:auto;padding:14px}
+#cmc .starters{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#cmc .me{background:var(--soft);border-radius:9px;padding:8px 12px;margin:0 0 14px 15%;white-space:pre-wrap;overflow-wrap:anywhere}
+#cmc .ai{margin:0 0 18px;overflow-wrap:anywhere}#cmc .ai p{margin:0 0 9px}#cmc .ai h4{margin:14px 0 5px;font-size:16px}
+#cmc .ai ul,#cmc .ai ol{margin:0 0 9px;padding-left:24px}
+#cmc code{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 4px}
+#cmc .code{position:relative;margin:0 0 10px}#cmc pre{margin:0;background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto}
+#cmc pre code{padding:0;background:none}#cmc .code button{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
+#cmc details{color:var(--dim);font-size:13px;margin-bottom:8px;white-space:pre-wrap}#cmc .err{color:var(--bad)}
+#cmc form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+#cmc textarea{flex:1;resize:none;height:44px;max-height:160px;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#cmc form button{height:44px;background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+#cmc label{font-size:13px;color:var(--dim);display:flex;gap:5px;align-items:center;white-space:nowrap}
+</style>
+<div id="cmc">
+ <header><div><b class="name"></b><small class="status">Ready</small></div>
+  <label class="think"><input type="checkbox"> Think first</label><button type="button" class="new">New chat</button></header>
+ <div class="log" aria-live="polite"></div>
+ <form><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button>Send</button></form>
+</div>
+<script>
+(() => {
+const M = __MODEL__;
+const root = document.getElementById('cmc'), $ = s => root.querySelector(s);
+const log = $('.log'), box = $('textarea'), send = $('form button'), status = $('.status');
+let chat = [], busy = false, stopped = false, jobId = 0, round = 0;
+$('.name').textContent = M.purpose + ': ' + M.name;
+if (!M.thinking) $('.think').remove();
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const inline = s => s.split(/(`[^`\n]+`)/).map((p, i) => i % 2 ? '<code>' + esc(p.slice(1, -1)) + '</code>'
+  : esc(p).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')).join('');
+function prose(text) {
+  let out = '', list = '', para = [];
+  const flush = () => { if (para.length) out += '<p>' + para.map(inline).join('<br>') + '</p>'; para = []; };
+  const close = () => { if (list) out += '</' + list + '>'; list = ''; };
+  for (const line of text.split('\n')) {
+    const h = line.match(/^#{1,6}\s+(.*)/), b = line.match(/^\s*[-*]\s+(.*)/), n = line.match(/^\s*(\d+)[.)]\s+(.*)/);
+    if (h) { flush(); close(); out += '<h4>' + inline(h[1]) + '</h4>'; }
+    else if (b || n) {
+      const t = b ? 'ul' : 'ol'; flush();
+      if (list !== t) { close(); out += n ? '<ol start="' + n[1] + '">' : '<ul>'; list = t; }
+      out += '<li>' + inline(b ? b[1] : n[2]) + '</li>';
+    } else if (!line.trim()) flush();
+    else { close(); para.push(line); }
+  }
+  flush(); close(); return out;
+}
+// Model text is always escaped before it becomes HTML.
+function render(text) {
+  return text.split(/^[ \t]*```/m).map((p, i) => {
+    if (i % 2 === 0) return prose(p);
+    const cut = p.indexOf('\n');
+    return '<div class="code"><pre><code>' + esc(cut < 0 ? '' : p.slice(cut + 1)) + '</code></pre><button type="button">Copy</button></div>';
+  }).join('');
+}
+async function call(name, args) {
+  if (!window.google || !google.colab || !google.colab.kernel) throw new Error('This chat is not connected. Click Run all at the top of the page to start it.');
+  const r = await google.colab.kernel.invokeFunction('cmc.' + name, args, {});
+  return r.data['application/json'];
+}
+function welcome() {
+  log.replaceChildren();
+  const w = el('div', 'ai');
+  w.append(el('p', '', 'The model is ready. Ask anything, or start with one of these:'));
+  const s = el('div', 'starters');
+  for (const t of M.starters) { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { box.value = t; box.focus(); }; s.append(b); }
+  w.append(s); if (M.note) { const n = el('p', 'note', M.note); n.style.marginTop = '14px'; w.append(n); }
+  log.append(w);
+}
+function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : 'Ready'; }
+async function ask(text) {
+  const mine = ++round;
+  if (!chat.length) log.replaceChildren();
+  chat.push({role: 'user', content: text});
+  log.append(el('div', 'me', text));
+  const ai = el('div', 'ai'), body = el('div'), det = el('details'), thought = el('div');
+  det.append(el('summary', '', 'Thinking'), thought);
+  body.textContent = '...'; ai.append(body); log.append(ai); log.scrollTop = log.scrollHeight;
+  let answer = '', think = '', err = '', trimmed = false;
+  stopped = false; jobId = 0; setBusy(true);
+  try {
+    const t = $('.think input');
+    const started = await call('send', [JSON.stringify(chat), !!(t && t.checked)]);
+    if (mine !== round) return;
+    jobId = started.id;
+    if (stopped) await call('stop', [jobId]);
+    for (;;) {
+      // Python counts characters by code point, so count the same way here.
+      const r = await call('poll', [jobId, [...answer].length, [...think].length]);
+      if (mine !== round) return;
+      const low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+      if (r.thought) { think += r.thought; thought.textContent = think; if (!det.parentNode) ai.prepend(det); }
+      if (r.text) { answer += r.text; body.innerHTML = render(answer); }
+      if (low) log.scrollTop = log.scrollHeight;
+      if (r.done) { err = r.error; trimmed = r.trimmed; break; }
+      await new Promise(f => setTimeout(f, 250));
+    }
+  } catch (e) { err = e.message || String(e); }
+  if (mine !== round) return;
+  if (!answer) body.textContent = '';
+  if (answer) chat.push({role: 'assistant', content: answer});
+  else { chat.pop(); if (!box.value) box.value = text; }
+  if (err) ai.append(el('p', 'err', err));
+  else if (!answer) ai.append(el('p', 'note', stopped ? 'Stopped.' : 'The model ran out of room before answering. Try turning off "Think first".'));
+  if (trimmed) ai.append(el('p', 'note', 'This chat is long, so the model no longer sees its oldest messages.'));
+  setBusy(false); log.scrollTop = log.scrollHeight;
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (busy) { stopped = true; if (jobId) call('stop', [jobId]).catch(() => {}); return; }
+  const text = box.value.trim(); if (!text) return;
+  box.value = ''; ask(text);
+};
+box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('form').requestSubmit(); } };
+$('.new').onclick = () => { if (busy && jobId) call('stop', [jobId]).catch(() => {}); round++; chat = []; setBusy(false); welcome(); box.focus(); };
+log.onclick = async e => {
+  const b = e.target.closest('.code button'); if (!b) return;
+  const code = b.previousElementSibling.textContent;
+  try { await navigator.clipboard.writeText(code); }
+  catch { const t = el('textarea'); t.value = code; root.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+};
+welcome();
+})();
+</script>
