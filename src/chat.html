@@ -15,7 +15,10 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
 #cmc .ai ul,#cmc .ai ol{margin:0 0 9px;padding-left:24px}
 #cmc code{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 4px}
 #cmc .code{position:relative;margin:0 0 10px}#cmc pre{margin:0;background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto}
-#cmc pre code{padding:0;background:none}#cmc .code button{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
+#cmc pre code{padding:0;background:none}#cmc .code>div{position:absolute;top:6px;right:6px;display:flex;gap:6px}#cmc .code button{font-size:12px;padding:2px 8px}#cmc .code pre{padding-top:38px}
+#cmc .change{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 10px}#cmc .change>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#cmc .change>div+div{margin-top:8px}
+#cmc .change span{flex:1;min-width:150px;overflow-wrap:anywhere}#cmc .change small{display:block}#cmc .change .main{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
+#cmc .change pre{margin:8px 0 0;max-height:300px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}#cmc .add{color:var(--go)}#cmc .cut{color:var(--bad)}
 #cmc details{color:var(--dim);font-size:13px;margin-bottom:8px;white-space:pre-wrap}#cmc .err{color:var(--bad)}
 #cmc .off{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--soft);font-size:14px}
 #cmc .off[hidden]{display:none}#cmc .off span{flex:1}#cmc button:disabled{opacity:.5;cursor:default}
@@ -66,12 +69,56 @@ function prose(text) {
   }
   flush(); close(); return out;
 }
+// The file ending for a code block, from the language written after its ticks.
+const ENDS = {python: 'py', javascript: 'js', typescript: 'ts', markdown: 'md', bash: 'sh', shell: 'sh', powershell: 'ps1', 'c++': 'cpp', 'c#': 'cs', csharp: 'cs', ruby: 'rb', rust: 'rs', kotlin: 'kt', golang: 'go', yml: 'yaml', text: 'txt', plaintext: 'txt', jsx: 'jsx', dockerfile: 'txt'};
+const kind = s => { const w = (s.trim().split(/[\s:]/)[0] || '').toLowerCase(); return ENDS[w] || (/^[a-z0-9]{1,6}$/.test(w) ? w : 'txt'); };
+function saveAs(name, text) {
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([text], {type: 'application/octet-stream'}));
+  a.download = name.split('/').pop(); root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const button = (text, act, cls) => { const b = el('button', cls || '', text); b.type = 'button'; b.onclick = act; return b; };
+// What comes under a finished answer: changed files to download, or the answer itself when it was about a file.
+function extras(ai, m, asked) {
+  const c = m.change;
+  if (c && c.files.length) {
+    const card = el('div', 'change');
+    for (const f of c.files) {
+      const row = el('div'), name = el('span', '', f.name), diff = el('pre');
+      name.append(el('small', '', f.added + (f.added === 1 ? ' line' : ' lines') + ' added, ' + f.removed + ' removed'));
+      if (f.warn) name.append(el('small', 'err', f.warn));
+      const get = async use => {
+        try { const v = await call('version', [c.id, f.name]); if (v.gone) name.append(el('small', 'err', 'This version is no longer in the Colab session.')); else use(v); }
+        catch (e) { offline(e); }
+      };
+      const see = button('See changes', () => {
+        if (diff.parentNode) { diff.remove(); see.textContent = 'See changes'; return; }
+        get(v => { diff.replaceChildren(...v.diff.map(l => el('div', l[0] === '+' ? 'add' : l[0] === '-' ? 'cut' : '', l || ' '))); row.after(diff); see.textContent = 'Hide changes'; });
+      });
+      row.append(name, see, button('Download', () => get(v => saveAs(f.name, v.text)), 'main')); card.append(row);
+    }
+    const foot = el('div'), told = el('span'); told.append(el('small', '', c.undone ? 'Undone. The chat uses the earlier version again.' : 'The chat now uses this version.'));
+    foot.append(told);
+    if (!c.undone) foot.append(button('Undo', async e => {
+      const b = e.target;
+      try {
+        const done = (await call('undo', [c.id])).done; b.remove(); if (done.length) c.undone = true;
+        told.firstChild.textContent = done.length ? 'Undone. The chat uses the earlier version again.' : 'This can\'t be undone here, because the file was removed or changed again later.';
+      } catch (err) { offline(err); }
+    }));
+    card.append(foot); ai.append(card);
+  }
+  for (const p of c ? c.problems : []) ai.append(el('p', 'note', 'There is no new ' + p.name + ' to download, because ' + p.why + '. Ask for the complete file to try again.'));
+  if (asked && asked.files && asked.files.length && !(c && c.files.length) && m.content.length > 200) {
+    const row = el('p'); row.append(button('Download answer', () => saveAs('answer.md', m.content))); ai.append(row);
+  }
+  if (m.note) ai.append(el('p', 'note', m.note));
+}
 // Model text is always escaped before it becomes HTML.
 function render(text) {
   return text.split(/^[ \t]*```/m).map((p, i) => {
     if (i % 2 === 0) return prose(p);
     const cut = p.indexOf('\n');
-    return '<div class="code"><pre><code>' + esc(cut < 0 ? '' : p.slice(cut + 1)) + '</code></pre><button type="button">Copy</button></div>';
+    return '<div class="code"><pre><code>' + esc(cut < 0 ? '' : p.slice(cut + 1)) + '</code></pre><div><button type="button">Copy</button><button type="button" data-save="' + esc(kind(cut < 0 ? p : p.slice(0, cut))) + '">Download</button></div></div>';
   }).join('');
 }
 // Why the page can't reach the model, in words the person can act on.
@@ -127,10 +174,10 @@ function mine(m) {
 }
 function draw() {
   log.replaceChildren();
-  for (const m of chat) {
+  for (const [i, m] of chat.entries()) {
     if (m.role === 'user') { log.append(mine(m)); continue; }
     const ai = el('div', 'ai'); ai.innerHTML = render(m.content); log.append(ai);
-    if (m.note) ai.append(el('p', 'note', m.note));
+    extras(ai, m, chat[i - 1]);
   }
   log.scrollTop = log.scrollHeight;
 }
@@ -157,7 +204,7 @@ async function follow(text, job) {
   const ai = el('div', 'ai'), body = el('div'), det = el('details'), thought = el('div');
   det.append(el('summary', '', 'Thinking'), thought);
   body.textContent = '...'; ai.append(body); log.append(ai); log.scrollTop = log.scrollHeight;
-  let answer = '', think = '', err = '', note = '', trimmed = false;
+  let answer = '', think = '', err = '', end = {}, trimmed = false;
   stopped = false; jobId = job; setBusy(true);
   try {
     if (!job) {
@@ -177,7 +224,7 @@ async function follow(text, job) {
       if (r.step && !answer) body.textContent = r.step;
       if (r.text) { answer += r.text; body.innerHTML = render(answer); }
       if (low) log.scrollTop = log.scrollHeight;
-      if (r.done) { err = r.error; trimmed = r.trimmed; note = r.note; break; }
+      if (r.done) { err = r.error; trimmed = r.trimmed; end = r; break; }
       await new Promise(f => setTimeout(f, 250));
     }
   } catch (e) {
@@ -187,10 +234,11 @@ async function follow(text, job) {
   }
   pending = '';
   if (!answer) body.textContent = '';
-  if (answer) { chat.push({role: 'assistant', content: answer, note}); if (note) ai.append(el('p', 'note', note)); }
+  if (answer) { const m = {role: 'assistant', content: answer, note: end.note || '', change: end.change || null}; extras(ai, m, chat[chat.length - 1]); chat.push(m); }
   else { chat.pop(); if (!box.value) box.value = text; }
   if (err) ai.append(el('p', 'err', err));
   else if (!answer) ai.append(el('p', 'note', stopped ? 'Stopped.' : 'The model ran out of room before answering. Try turning off "Think first".'));
+  if (end.cut && answer) ai.append(el('p', 'note', 'The answer reached its length limit and stopped early.'));
   if (trimmed) ai.append(el('p', 'note', 'This chat is long, so the model no longer sees its oldest messages.'));
   setBusy(false); log.scrollTop = log.scrollHeight;
 }
@@ -287,7 +335,8 @@ document.addEventListener('visibilitychange', back);
 window.addEventListener('online', back);
 log.onclick = async e => {
   const b = e.target.closest('.code button'); if (!b) return;
-  const code = b.previousElementSibling.textContent;
+  const code = b.closest('.code').querySelector('pre').textContent;
+  if (b.dataset.save) { saveAs('code.' + b.dataset.save, code); return; }
   try { await navigator.clipboard.writeText(code); }
   catch { const t = el('textarea'); t.value = code; root.append(t); t.select(); document.execCommand('copy'); t.remove(); }
   b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
