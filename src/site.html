@@ -36,8 +36,9 @@ h1{font-size:clamp(44px,7.2vw,88px);font-weight:800;line-height:.98;letter-spaci
 .pop{position:absolute;z-index:4;left:0;top:0;width:270px;padding:16px 18px;border-radius:18px;background:var(--panel);pointer-events:none;box-shadow:0 10px 30px rgb(29 22 64/.28)}
 .pop[hidden]{display:none}
 .pop b{display:block;font-size:23px;line-height:1.1;font-weight:700;margin-bottom:5px}.pop p{margin:0 0 8px;line-height:1.35}.pop small{display:block;font-size:15px;color:var(--dim)}
-footer{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:center;padding:8px max(20px,2vw);font-size:15px;color:var(--dim)}
-footer .status{margin-right:auto}
+footer{display:grid;grid-template-columns:1fr auto 1fr;gap:2px 24px;align-items:center;padding:8px max(20px,2vw);font-size:15px;color:var(--dim)}
+footer div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 20px}
+footer .love{font-size:17px;font-weight:600;color:var(--ink);text-decoration:none}.love svg{width:18px;height:18px;margin:0 6px;fill:#ff5c7a;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}.love b{margin-left:5px;text-decoration:underline;text-underline-offset:3px}.love:hover svg{transform:scale(1.35)}
 footer a,footer button{display:inline-flex;align-items:center;min-height:44px}
 footer button{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px}
 dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100%);height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--panel);color:var(--ink);overflow-y:auto}
@@ -63,9 +64,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 20px;margin:0}dt{color:va
 .body ul li.warn:first-child{padding:13px 16px}.body ul .warn{background:var(--soft);border:0;border-radius:14px;padding:13px 16px;margin-bottom:8px}
 ol{counter-reset:n}ol>li{counter-increment:n;position:relative;padding:3px 0 14px 46px}
 ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-content:center;background:var(--c);color:var(--dark);font-weight:700}
+@media(max-width:1080px){footer{grid-template-columns:1fr;justify-items:center;text-align:center}footer div{justify-content:center}}
 @media(max-width:700px){.hero{top:0;transform:translateX(-50%);padding:34px 18px 6px}.hero p{font-size:18px}.kinds button{padding:0 12px 0 10px;font-size:15px}
  dialog{inset:auto 0 0;width:100%;height:auto;max-height:92dvh;border-radius:24px 24px 0 0}@keyframes slide{from{transform:translateY(60px);opacity:0}}
- footer{padding-inline:18px}footer .status{width:100%}}
+ footer{padding-block:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -77,8 +79,9 @@ ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;heigh
 <div class="pop" hidden></div>
 </main>
 <footer><span class="status" role="status">__COUNT__ models sized for a free Colab GPU. List updated __UPDATED__.</span>
-<button type="button" class="pause">Pause motion</button>
-<a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a><a href="https://github.com/__REPO__">Code on GitHub</a></footer>
+<a class="love" href="https://github.com/decypher0" target="_blank" rel="noopener">Made with<svg viewBox="0 0 24 24" role="img" aria-label="love"><path d="M12 21C5 15.500 2 12 2 8a5.500 5.500 0 0 1 10-3 5.500 5.500 0 0 1 10 3c0 4-3 7.500-10 13z"/></svg>by<b>Gaurav Habad</b></a>
+<div><button type="button" class="pause">Pause motion</button>
+<a href="https://research.google.com/colaboratory/faq.html">Google's Colab rules</a><a href="https://github.com/__REPO__">Code on GitHub</a></div></footer>
 <dialog aria-labelledby="name"></dialog>
 <noscript>This page needs JavaScript to list the models.</noscript>
 <script>
