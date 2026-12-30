@@ -17,15 +17,18 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
 #cmc .code{position:relative;margin:0 0 10px}#cmc pre{margin:0;background:var(--soft);border-radius:8px;padding:12px;overflow-x:auto}
 #cmc pre code{padding:0;background:none}#cmc .code button{position:absolute;top:6px;right:6px;font-size:12px;padding:2px 8px}
 #cmc details{color:var(--dim);font-size:13px;margin-bottom:8px;white-space:pre-wrap}#cmc .err{color:var(--bad)}
+#cmc .off{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--soft);font-size:14px}
+#cmc .off[hidden]{display:none}#cmc .off span{flex:1}#cmc button:disabled{opacity:.5;cursor:default}
 #cmc form{display:flex;gap:8px;align-items:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
 #cmc textarea{flex:1;resize:none;height:44px;max-height:160px;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #cmc form button{height:44px;background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600}
 #cmc label{font-size:13px;color:var(--dim);display:flex;gap:5px;align-items:center;white-space:nowrap}
 </style>
 <div id="cmc">
- <header><div><b class="name"></b><small class="status">Ready</small></div>
+ <header><div><b class="name"></b><small class="status">Connecting...</small></div>
   <label class="think"><input type="checkbox"> Think first</label><button type="button" class="new">New chat</button></header>
  <div class="log" aria-live="polite"></div>
+ <div class="off" role="status" hidden><span></span><button type="button">Try again</button></div>
  <form><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button>Send</button></form>
 </div>
 <script>
@@ -34,6 +37,7 @@ const M = __MODEL__;
 const root = document.getElementById('cmc'), $ = s => root.querySelector(s);
 const log = $('.log'), box = $('textarea'), send = $('form button'), status = $('.status');
 let chat = [], busy = false, stopped = false, jobId = 0, round = 0;
+let online = false, connecting = false, pending = '', tries = 0, timer = 0;
 $('.name').textContent = M.purpose + ': ' + M.name;
 if (!M.thinking) $('.think').remove();
 
@@ -65,10 +69,59 @@ function render(text) {
     return '<div class="code"><pre><code>' + esc(cut < 0 ? '' : p.slice(cut + 1)) + '</code></pre><button type="button">Copy</button></div>';
   }).join('');
 }
-async function call(name, args) {
-  if (!window.google || !google.colab || !google.colab.kernel) throw new Error('This chat is not connected. Click Run all at the top of the page to start it.');
-  const r = await google.colab.kernel.invokeFunction('cmc.' + name, args, {});
-  return r.data['application/json'];
+// Why the page can't reach the model, in words the person can act on.
+const WHY = {
+  slow: 'Colab is not answering. If Colab says "Reconnecting", give it a minute. If it stays that way, click Run all.',
+  ended: 'This Colab session has ended or restarted. Click Run all to start the chat again.',
+  blocked: 'This window is no longer connected to Colab. Click Run all to open the chat again. If your session is still running, your chat comes back without a new download.',
+  engine: 'The model has stopped. Click Run all to start it again. It does not need to download again while this session is open.',
+};
+const lost = why => Object.assign(new Error(WHY[why]), {why});
+async function call(name, args = []) {
+  const kernel = window.google && google.colab && google.colab.kernel;
+  if (!kernel || kernel.accessAllowed === false) throw lost('blocked');
+  let clock;
+  const late = new Promise((_, no) => { clock = setTimeout(() => no(lost('slow')), 15000); });
+  try {
+    const r = await Promise.race([kernel.invokeFunction('cmc.' + name, args, {}), late]);
+    return r.data['application/json'];
+  } catch (e) {
+    if (e && e.why) throw e;
+    throw lost(/not found/i.test(String(e && e.message || e)) ? 'ended' : 'slow');
+  } finally { clearTimeout(clock); }
+}
+function offline(e) {
+  online = false; round++; setBusy(false);
+  $('.off span').textContent = e.message; $('.off').hidden = false;
+  clearTimeout(timer);
+  // A few tries only. After that it waits for the person, so an idle page stays idle.
+  if (e.why === 'slow' && tries < 3) timer = setTimeout(connect, [2000, 8000, 20000][tries++]);
+}
+async function connect() {
+  if (connecting) return;
+  connecting = true; clearTimeout(timer);
+  if (!online) status.textContent = 'Connecting...';
+  let s;
+  try { s = await call('hello'); if (!s.ready) throw lost('engine'); }
+  catch (e) { offline(e); return; }
+  finally { connecting = false; }
+  online = true; tries = 0; $('.off').hidden = true; setBusy(false);
+  chat = s.messages;
+  if (chat.length) draw(); else welcome();
+  const last = chat.filter(m => m.role === 'user').pop();
+  if (pending && !(last && last.content === pending)) {
+    if (!box.value) box.value = pending;
+    if (s.error) log.append(el('p', 'err', s.error));
+  }
+  if (s.job) follow(chat[chat.length - 1].content, s.job); else pending = '';
+}
+function draw() {
+  log.replaceChildren();
+  for (const m of chat) {
+    if (m.role === 'user') { log.append(el('div', 'me', m.content)); continue; }
+    const ai = el('div', 'ai'); ai.innerHTML = render(m.content); log.append(ai);
+  }
+  log.scrollTop = log.scrollHeight;
 }
 function welcome() {
   log.replaceChildren();
@@ -79,27 +132,35 @@ function welcome() {
   w.append(s); if (M.note) { const n = el('p', 'note', M.note); n.style.marginTop = '14px'; w.append(n); }
   log.append(w);
 }
-function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : 'Ready'; }
-async function ask(text) {
-  const mine = ++round;
+function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : online ? 'Ready' : 'Not connected'; send.disabled = $('.new').disabled = !online; }
+function ask(text) {
   if (!chat.length) log.replaceChildren();
   chat.push({role: 'user', content: text});
   log.append(el('div', 'me', text));
+  pending = text;
+  follow(text, 0);
+}
+// Shows a reply as it is written. With a job number it picks up a reply that is already under way.
+async function follow(text, job) {
+  const mine = ++round;
   const ai = el('div', 'ai'), body = el('div'), det = el('details'), thought = el('div');
   det.append(el('summary', '', 'Thinking'), thought);
   body.textContent = '...'; ai.append(body); log.append(ai); log.scrollTop = log.scrollHeight;
   let answer = '', think = '', err = '', trimmed = false;
-  stopped = false; jobId = 0; setBusy(true);
+  stopped = false; jobId = job; setBusy(true);
   try {
-    const t = $('.think input');
-    const started = await call('send', [JSON.stringify(chat), !!(t && t.checked)]);
-    if (mine !== round) return;
-    jobId = started.id;
+    if (!job) {
+      const t = $('.think input');
+      const started = await call('send', [JSON.stringify(chat), !!(t && t.checked)]);
+      if (mine !== round) return;
+      jobId = started.id;
+    }
     if (stopped) await call('stop', [jobId]);
     for (;;) {
       // Python counts characters by code point, so count the same way here.
       const r = await call('poll', [jobId, [...answer].length, [...think].length]);
       if (mine !== round) return;
+      if (r.gone) throw lost('slow');
       const low = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
       if (r.thought) { think += r.thought; thought.textContent = think; if (!det.parentNode) ai.prepend(det); }
       if (r.text) { answer += r.text; body.innerHTML = render(answer); }
@@ -107,8 +168,12 @@ async function ask(text) {
       if (r.done) { err = r.error; trimmed = r.trimmed; break; }
       await new Promise(f => setTimeout(f, 250));
     }
-  } catch (e) { err = e.message || String(e); }
-  if (mine !== round) return;
+  } catch (e) {
+    if (mine !== round) return;
+    if (e.why) { offline(e); return; }  // the reply carries on in Colab, and connect() picks it up
+    err = e.message || String(e);
+  }
+  pending = '';
   if (!answer) body.textContent = '';
   if (answer) chat.push({role: 'assistant', content: answer});
   else { chat.pop(); if (!box.value) box.value = text; }
@@ -119,12 +184,21 @@ async function ask(text) {
 }
 $('form').onsubmit = e => {
   e.preventDefault();
+  if (!online) return;
   if (busy) { stopped = true; if (jobId) call('stop', [jobId]).catch(() => {}); return; }
   const text = box.value.trim(); if (!text) return;
   box.value = ''; ask(text);
 };
-box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('form').requestSubmit(); } };
-$('.new').onclick = () => { if (busy && jobId) call('stop', [jobId]).catch(() => {}); round++; chat = []; setBusy(false); welcome(); box.focus(); };
+box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && online) $('form').requestSubmit(); } };
+$('.new').onclick = async () => {
+  round++; chat = []; pending = ''; setBusy(false); welcome(); box.focus();
+  try { await call('reset'); } catch (e) { offline(e); }
+};
+$('.off button').onclick = () => { tries = 0; connect(); };
+// Coming back to the tab is the moment a dropped connection matters.
+const back = () => { if (!online && !document.hidden) { tries = 0; connect(); } };
+document.addEventListener('visibilitychange', back);
+window.addEventListener('online', back);
 log.onclick = async e => {
   const b = e.target.closest('.code button'); if (!b) return;
   const code = b.previousElementSibling.textContent;
@@ -132,6 +206,6 @@ log.onclick = async e => {
   catch { const t = el('textarea'); t.value = code; root.append(t); t.select(); document.execCommand('copy'); t.remove(); }
   b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
 };
-welcome();
+setBusy(false); connect();
 })();
 </script>

@@ -19,13 +19,20 @@ def notebook(m):
     intro = (f"# {m['purpose']}: {m['name']}\n\n"
              "Click **Run all** at the top of this page and wait a few minutes. The chat window appears below, on this page.\n\n"
              f"The first run downloads about {m['size_gb']} GB into this Colab session, not your Google Drive. "
-             "When the session ends, the chat and the download are gone.")
+             "Keep this tab open while it downloads.\n\n"
+             "**If the chat stops responding or you refresh the page,** click **Run all** again. "
+             "While your Colab session is still running, your chat comes back and nothing is downloaded again. "
+             "Colab ends a session when it is left idle for a while. Then the chat is gone and the model has to download again.\n\n"
+             f"**To avoid downloading again in a new session,** tick **KEEP_IN_DRIVE** below before you click Run all. "
+             f"It keeps the model in your own Google Drive, using about {m['size_gb']} GB (a free account has 15 GB). "
+             "Colab will ask for permission to use your Drive. Tick it each time you open this notebook.")
     if m["note"]:
         intro += f"\n\n**Please note:** {m['note']}"
     model = dict(m)
     if "template" in m:  # for model files that ship without their own chat template
         model["template"] = (ROOT / "src/templates" / m["template"]).read_text("utf-8")
     code = ("# @title Start the chat { display-mode: \"form\" }\n"
+            "KEEP_IN_DRIVE = False # @param {type:\"boolean\"}\n"
             f"MODEL = {model!r}\n\nCHAT_HTML = {json.dumps(chat)}\n\n{runtime}")
     return {"nbformat": 4, "nbformat_minor": 0,
             "metadata": {"accelerator": "GPU", "colab": {"name": m["id"] + ".ipynb", "provenance": [], "gpuType": "T4"},
