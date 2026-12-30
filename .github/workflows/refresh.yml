@@ -1,0 +1,28 @@
+name: Refresh models
+on:
+  schedule:
+    - cron: "17 2 * * *"  # every day, 07:47 in India
+  workflow_dispatch:
+concurrency: refresh
+permissions:
+  contents: write  # save the new list and notebooks
+  pages: write     # ask GitHub Pages to publish them
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: node refresh.mjs
+      - run: python3 build.py
+      - name: Publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the model list"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
