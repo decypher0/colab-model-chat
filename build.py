@@ -29,7 +29,9 @@ def keep_notes(size):
             "Colab ends a session when it is left idle for a while. Then the chat is gone and the model has to download again.\n\n"
             "**To avoid downloading again in a new session,** tick **KEEP_IN_DRIVE** below before you click Run all. "
             f"It keeps the model in your own Google Drive, using {size} (a free account has 15 GB). "
-            "Colab will ask for permission to use your Drive. Tick it each time you open this notebook.")
+            "Colab will ask for permission to use your Drive. Tick it each time you open this notebook.\n\n"
+            "**To work on a whole project,** tick **KEEP_IN_DRIVE** too. The chat then has a **Project** button for a zip or a folder. "
+            "The model opens the files each question needs, and you can download the project with its changes.")
 
 
 def page(name, intro, settings):

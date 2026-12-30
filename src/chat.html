@@ -28,6 +28,8 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
 #cmc .files{padding:8px 14px 0;border-top:1px solid var(--line);max-height:170px;overflow-y:auto}#cmc .files[hidden]{display:none}#cmc .files:not([hidden])+form{border-top:0}
 #cmc .file{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:5px 6px 5px 11px;margin-bottom:6px;font-size:14px}
 #cmc .file span{flex:1;min-width:0;overflow-wrap:anywhere}#cmc .file small{display:block}#cmc .file small.err{color:var(--bad)}#cmc .file button{font-size:13px;padding:3px 9px}
+@media(max-width:560px){#cmc form{flex-wrap:wrap}#cmc textarea{order:-1;flex:1 0 100%}#cmc .send{margin-left:auto}}
+#cmc .menu{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0;border-top:1px solid var(--line)}#cmc .menu[hidden]{display:none}#cmc .menu:not([hidden])+form{border-top:0}#cmc .saved{display:contents}
 #cmc .me small{display:block}#cmc.drop{outline:2px dashed var(--go);outline-offset:-5px}
 #cmc label{font-size:13px;color:var(--dim);display:flex;gap:5px;align-items:center;white-space:nowrap}
 </style>
@@ -37,17 +39,20 @@ html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--
  <div class="log" aria-live="polite"></div>
  <div class="off" role="status" hidden><span></span><button type="button">Try again</button></div>
  <div class="files" hidden></div>
- <form><button type="button" class="attach">Attach</button><input type="file" multiple hidden><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button class="send">Send</button></form>
+ <div class="menu" hidden><button type="button" class="zip">Upload a zip</button><button type="button" class="folder">Upload a folder</button><span class="saved"></span>
+  <input type="file" accept=".zip" hidden><input type="file" webkitdirectory hidden></div>
+ <form><button type="button" class="attach">Attach</button><input type="file" multiple hidden><button type="button" class="project" aria-expanded="false">Project</button><textarea aria-label="Your message" placeholder="Type a message. Enter sends, Shift+Enter adds a line."></textarea><button class="send">Send</button></form>
 </div>
 <script>
 (() => {
 const M = __MODEL__;
 const root = document.getElementById('cmc'), $ = s => root.querySelector(s);
-const log = $('.log'), box = $('textarea'), send = $('.send'), tray = $('.files'), picker = $('input[type=file]'), status = $('.status');
+const log = $('.log'), box = $('textarea'), send = $('.send'), tray = $('.files'), picker = $('form input[type=file]'), menu = $('.menu'), status = $('.status');
 let chat = [], files = [], busy = false, stopped = false, jobId = 0, round = 0;
 let online = false, connecting = false, pending = '', tries = 0, timer = 0;
 $('.name').textContent = M.purpose + ': ' + M.name;
 if (!M.thinking) $('.think').remove();
+if (!M.projects) $('.project').remove();
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -84,7 +89,7 @@ function extras(ai, m, asked) {
     const card = el('div', 'change');
     for (const f of c.files) {
       const row = el('div'), name = el('span', '', f.name), diff = el('pre');
-      name.append(el('small', '', f.added + (f.added === 1 ? ' line' : ' lines') + ' added, ' + f.removed + ' removed'));
+      name.append(el('small', '', (f.new ? 'New file, ' : '') + f.added + (f.added === 1 ? ' line' : ' lines') + (f.new ? '' : ' added, ' + f.removed + ' removed')));
       if (f.warn) name.append(el('small', 'err', f.warn));
       const get = async use => {
         try { const v = await call('version', [c.id, f.name]); if (v.gone) name.append(el('small', 'err', 'This version is no longer in the Colab session.')); else use(v); }
@@ -98,10 +103,11 @@ function extras(ai, m, asked) {
     }
     const foot = el('div'), told = el('span'); told.append(el('small', '', c.undone ? 'Undone. The chat uses the earlier version again.' : 'The chat now uses this version.'));
     foot.append(told);
+    if (c.project && files.some(f => f.id === c.project)) foot.append(button('Download project', e => exportZip(c.project, e.target)));
     if (!c.undone) foot.append(button('Undo', async e => {
       const b = e.target;
       try {
-        const done = (await call('undo', [c.id])).done; b.remove(); if (done.length) c.undone = true;
+        const done = (await call('undo', [c.id])).done; b.remove(); if (done.length) c.undone = true; sync();
         told.firstChild.textContent = done.length ? 'Undone. The chat uses the earlier version again.' : 'This can\'t be undone here, because the file was removed or changed again later.';
       } catch (err) { offline(err); }
     }));
@@ -190,7 +196,7 @@ function welcome() {
   w.append(s); if (M.note) { const n = el('p', 'note', M.note); n.style.marginTop = '14px'; w.append(n); }
   log.append(w);
 }
-function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : online ? 'Ready' : 'Not connected'; $('.new').disabled = $('.attach').disabled = !online; send.disabled = !online || !on && waiting(); }
+function setBusy(on) { busy = on; send.textContent = on ? 'Stop' : 'Send'; status.textContent = on ? 'Answering...' : online ? 'Ready' : 'Not connected'; $('.new').disabled = $('.attach').disabled = !online; if (M.projects) $('.project').disabled = !online; send.disabled = !online || !on && waiting(); }
 function ask(text) {
   if (!chat.length) log.replaceChildren();
   chat.push({role: 'user', content: text, files: files.filter(f => f.state === 'ready').map(f => f.name)});
@@ -234,7 +240,7 @@ async function follow(text, job) {
   }
   pending = '';
   if (!answer) body.textContent = '';
-  if (answer) { const m = {role: 'assistant', content: answer, note: end.note || '', change: end.change || null}; extras(ai, m, chat[chat.length - 1]); chat.push(m); }
+  if (answer) { const m = {role: 'assistant', content: answer, note: end.note || '', change: end.change || null}; extras(ai, m, chat[chat.length - 1]); chat.push(m); if (m.change) sync(); }
   else { chat.pop(); if (!box.value) box.value = text; }
   if (err) ai.append(el('p', 'err', err));
   else if (!answer) ai.append(el('p', 'note', stopped ? 'Stopped.' : 'The model ran out of room before answering. Try turning off "Think first".'));
@@ -253,10 +259,12 @@ function showFiles() {
     if (text) name.append(el('small', f.state === 'error' ? 'err' : '', text));
     x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + f.name);
     x.onclick = () => { files = files.filter(o => o !== f); showFiles(); if (f.id) call('remove', [f.id]).catch(() => {}); };
-    row.append(name, x); tray.append(row);
+    row.append(name);
+    if (f.kind === 'project' && f.state === 'ready') row.append(button('Download', e => exportZip(f.id, e.target)));
+    row.append(x); tray.append(row);
   }
-  if (files.some(f => f.state !== 'error')) { const n = el('p', 'note', 'Used for every question until you remove it. Stays in your Colab session.'); n.style.margin = '0 0 2px'; tray.append(n); }
-  box.placeholder = files.some(f => f.state === 'ready') ? 'Ask about your file.' : HINT;
+  if (files.some(f => f.state !== 'error')) { const n = el('p', 'note', files.some(f => f.kind === 'project') ? 'The model opens the project files each question needs. The original is kept in your Google Drive, in Colab Model Chat/Projects.' : 'Used for every question until you remove it. Stays in your Colab session.'); n.style.margin = '0 0 2px'; tray.append(n); }
+  box.placeholder = files.some(f => f.state === 'ready') ? files.some(f => f.kind === 'project') ? 'Ask about the project, or for a change.' : 'Ask about your file.' : HINT;
   setBusy(busy);
 }
 const HINT = box.placeholder;
@@ -274,13 +282,13 @@ async function watch() {
   } catch (e) { offline(e); }
   finally { watching = false; }
 }
-async function upload(file) {
-  const f = {id: 0, name: file.name, state: 'sending', detail: 'Sending...'};
+async function upload(file, kind = '', left = []) {
+  const f = {id: 0, name: file.name, state: 'sending', detail: 'Sending...', kind}, max = kind ? 50 : MAX_MB;
   const fail = why => { f.id = 0; f.state = 'error'; f.detail = why; showFiles(); };
   files.push(f); showFiles();
-  if (file.size > MAX_MB * 1e6) return fail('Files can be up to ' + MAX_MB + ' MB.');
+  if (file.size > max * 1e6) return fail((kind ? 'Projects' : 'Files') + ' can be up to ' + max + ' MB.');
   try {
-    const r = await call('upload', [file.name, file.size]);
+    const r = await call('upload', [file.name, file.size, kind, left]);
     if (r.error) return fail(r.error);
     f.id = r.id;
     let next = 0, sent = 0;
@@ -308,8 +316,88 @@ async function addFiles(list) {
   if (!online) return;
   for (const f of files) if (f.state === 'error' && f.id) call('remove', [f.id]).catch(() => {});
   files = files.filter(f => f.state !== 'error');  // old problems make way for the new files
-  for (const file of [...list]) await upload(file);
+  for (const file of [...list]) await upload(file, M.projects && /\.zip$/i.test(file.name) ? 'project' : '');
 }
+// Brings the file row up to date after a change or an undo.
+async function sync() {
+  try {
+    const now = (await call('files')).files;
+    for (const f of files) Object.assign(f, now.find(n => n.id === f.id));
+    showFiles();
+  } catch (e) { offline(e); }
+}
+async function exportZip(id, b) {
+  const was = b.textContent; b.disabled = true; b.textContent = 'Making zip...';
+  const problem = why => { const f = files.find(f => f.id === id); if (f) { f.detail = why; showFiles(); } };
+  try {
+    let r = await call('export', [id, true]);
+    while (!r.done && !r.error) { await new Promise(f => setTimeout(f, 400)); r = await call('export', [id, false]); }
+    if (r.error) return problem(r.error);
+    const parts = [];
+    for (let at = 0; at < r.size;) {
+      const bytes = Uint8Array.from(atob((await call('take', [id, at])).data), c => c.charCodeAt(0));
+      if (!bytes.length) return problem('The download was interrupted. Try again.');
+      parts.push(bytes); at += bytes.length; b.textContent = Math.round(at / r.size * 100) + '%';
+    }
+    saveAs((files.find(f => f.id === id) || {name: 'project'}).name + '.zip', new Blob(parts));
+  } catch (e) { offline(e); }
+  finally { b.disabled = false; b.textContent = was; }
+}
+// A folder is turned into a zip here, without the parts that hold secrets or can be downloaded again.
+const SKIP = /(^|\/)(node_modules|\.git|\.hg|\.svn|venv|\.venv|__pycache__|\.next|\.nuxt|\.cache|\.gradle|\.idea|\.terraform|\.aws|\.ssh)\/|(^|\/)(\.DS_Store|\.env(?!\.(example|sample|template)$)(\..*)?|[^\/]*\.(pem|key|p12|pfx|jks|keystore|tfstate|tfvars)|id_(rsa|dsa|ecdsa|ed25519)[^\/]*)$/i;
+const leftOut = list => [...new Set(list.map(f => f.webkitRelativePath.match(SKIP)).filter(Boolean).map(m => m[2] ? m[2] + ' folders' : m[4]).filter(n => n !== '.DS_Store'))].slice(0, 20);
+async function zipFolder(list) {
+  const kept = list.filter(f => !SKIP.test(f.webkitRelativePath)), out = [], index = [];
+  if (!kept.length) throw new Error('This folder has no files to upload.');
+  if (kept.length > 5000) throw new Error('This folder has too many files. Up to 5,000 work.');
+  if (kept.reduce((n, f) => n + f.size, 0) > 50e6) throw new Error('Projects can be up to 50 MB.');
+  const table = Array.from({length: 256}, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? n >>> 1 ^ 0xEDB88320 : n >>> 1; return n >>> 0; });
+  let at = 0;
+  for (const f of kept) {
+    const data = new Uint8Array(await f.arrayBuffer().catch(() => { throw new Error('This file could not be read: ' + f.webkitRelativePath); })), name = new TextEncoder().encode(f.webkitRelativePath);
+    let crc = ~0; for (const b of data) crc = table[(crc ^ b) & 255] ^ crc >>> 8;
+    const head = (sig, extra) => {
+      const v = new DataView(new ArrayBuffer(extra ? 46 : 30)); v.setUint32(0, sig, true); const o = extra ? 2 : 0;
+      v.setUint16(4, 20, true); if (extra) v.setUint16(6, 20, true);
+      v.setUint16(6 + o, 0x800, true); v.setUint16(12 + o, 0x21, true); v.setUint32(14 + o, ~crc >>> 0, true);
+      v.setUint32(18 + o, data.length, true); v.setUint32(22 + o, data.length, true); v.setUint16(26 + o, name.length, true);
+      if (extra) v.setUint32(42, at, true);
+      return v;
+    };
+    out.push(head(0x04034b50), name, data); index.push(head(0x02014b50, true), name); at += 30 + name.length + data.length;
+  }
+  const size = index.reduce((n, p) => n + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, kept.length, true); end.setUint16(10, kept.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  return new File([...out, ...index, end], kept[0].webkitRelativePath.split('/')[0] + '.zip');
+}
+const [zipPicker, folderPicker] = menu.querySelectorAll('input');
+const toggleMenu = open => { menu.hidden = !open; if (M.projects) $('.project').setAttribute('aria-expanded', open); };
+if (M.projects) $('.project').onclick = async () => {
+  toggleMenu(menu.hidden); if (menu.hidden) return;
+  try {
+    const names = (await call('saved')).names;
+    $('.saved').replaceChildren(...names.map(n => button('Open ' + n, async () => {
+      toggleMenu(false);
+      try {
+        const r = await call('open', [n]);
+        if (r.error) { files.push({id: 0, name: n, state: 'error', detail: r.error}); showFiles(); return; }
+        files = r.files; showFiles(); watch();
+      } catch (e) { offline(e); }
+    })));
+  } catch (e) { offline(e); }
+};
+$('.zip').onclick = () => zipPicker.click();
+$('.folder').onclick = () => folderPicker.click();
+zipPicker.onchange = () => { const list = [...zipPicker.files]; zipPicker.value = ''; toggleMenu(false); addFiles(list.slice(0, 1)); };
+folderPicker.onchange = async () => {
+  const list = [...folderPicker.files]; toggleMenu(false);
+  if (!list.length) return;
+  const wait = {id: 0, name: list[0].webkitRelativePath.split('/')[0], state: 'sending', detail: 'Preparing...'};
+  files = files.filter(f => f.state !== 'error'); files.push(wait); showFiles();
+  try { const zip = await zipFolder(list); if (!files.includes(wait)) return; files = files.filter(f => f !== wait); await upload(zip, 'project', leftOut(list)); }
+  catch (e) { wait.state = 'error'; wait.detail = e.message || 'This folder could not be read.'; showFiles(); }
+  finally { folderPicker.value = ''; }  // only now: clearing it earlier closes the files
+};
 $('.attach').onclick = () => picker.click();
 picker.onchange = () => { const list = [...picker.files]; picker.value = ''; addFiles(list); };
 const carries = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
@@ -325,7 +413,7 @@ $('form').onsubmit = e => {
 };
 box.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy && online) $('form').requestSubmit(); } };
 $('.new').onclick = async () => {
-  round++; chat = []; files = []; pending = ''; showFiles(); setBusy(false); welcome(); box.focus();
+  round++; chat = []; files = files.filter(f => f.kind === 'project' && f.state === 'ready'); pending = ''; showFiles(); setBusy(false); welcome(); box.focus();
   try { await call('reset'); } catch (e) { offline(e); }
 };
 $('.off button').onclick = () => { tries = 0; connect(); };
