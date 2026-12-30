@@ -18,6 +18,16 @@ Click Attach in the chat, or drop a file on it. PDF, Word (.docx), Excel (.xlsx)
 - For CSV and Excel files, row counts, totals and averages are calculated from every row and given to the model with the text.
 - Reading a PDF downloads one pinned library (pypdfium2) into the notebook's own folder. It is never installed, so it can't clash with Colab's packages.
 
+## Work on a project
+
+Tick `KEEP_IN_DRIVE` before clicking Run all, then click Project in the chat and pick a zip or a folder (up to 50 MB and 5,000 files). Ask a question or for a change. The model sees the list of files, chooses the ones that matter, and reads those. A line under the answer names the files it read.
+
+- Changed files can be compared, downloaded or undone, and the whole project can be downloaded as a zip.
+- Google Drive keeps each project in `Colab Model Chat/Projects/<name>`: `original.zip` is never changed, `changes.json` holds the changes, and `changed.zip` is the last download. Projects can be opened again in a later session.
+- The project is only read as text. Its code is never run, and nothing is unpacked onto the disk.
+- Secrets such as `.env` files and keys, folders such as `node_modules` and `.git`, links, and paths that point outside the project are left out of every copy, and the chat lists them. Secrets written inside ordinary code files are not detected.
+- These models read about 8,000 tokens of files at a time, so small, specific requests work best.
+
 ## If the chat stops responding
 
 Click Run all again. While the Colab session is still running, the chat comes back and nothing is downloaded again. Once Colab has ended the session, its disk is gone, so the chat is lost and the model has to download again.
