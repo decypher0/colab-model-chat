@@ -39,7 +39,7 @@
       "system": "You are a careful programming assistant. Give working code, explain the important parts briefly, and say when you are unsure.",
       "starters": ["Write a Python script that renames files by date", "Explain async and await with an example", "Help me find a bug in my code"],
       "base": "Qwen/Qwen2.5-Coder-7B-Instruct",
-      "tested": "cpu"
+      "tested": "colab"
     },
     {
       "id": "writing-gemma-4-e4b",

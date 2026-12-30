@@ -14,6 +14,7 @@ Click Attach in the chat, or drop a file on it. PDF, Word (.docx), Excel (.xlsx)
 
 - Files stay in the visitor's own Colab session. New chat or Remove takes them out of the chat.
 - A short file is given to the model in full. A long one is read in parts of about 5,000 tokens: the model makes notes on each part for the question, then answers from the notes. It reads at most 12 parts per question, very roughly 100 pages, and a line under the answer says what was and wasn't read.
+- When the model rewrites an attached text or code file, the new version appears under the answer, with its original name, to compare, download or undo. It is saved only if it is complete: shortened or cut-off versions are refused with the reason. Python and JSON files are checked for mistakes, but nothing is ever run.
 - For CSV and Excel files, row counts, totals and averages are calculated from every row and given to the model with the text.
 - Reading a PDF downloads one pinned library (pypdfium2) into the notebook's own folder. It is never installed, so it can't clash with Colab's packages.
 
