@@ -1,0 +1,270 @@
+<style>
+#cmc{--bg:#fff;--soft:#f1f4f2;--ink:#1b2420;--dim:#5d6b64;--line:#d5ddd8;--go:#0b6b4b;--goink:#fff;--bad:#a3261b;
+ box-sizing:border-box;height:680px;max-width:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+ border:1px solid var(--line);border-radius:10px;font:15px/1.55 system-ui,sans-serif;overflow:hidden}
+html[theme=dark] #cmc{--bg:#171c1a;--soft:#222a26;--ink:#e6ece9;--dim:#9caaa3;--line:#35403a;--go:#58c79a;--goink:#0c1a14;--bad:#ff9d92;color-scheme:dark}
+#cmc *{box-sizing:border-box}#cmc [hidden]{display:none!important}
+#cmc header{padding:10px 14px;border-bottom:1px solid var(--line)}#cmc header b{display:block}#cmc small,#cmc .note{color:var(--dim);font-size:13px}
+#cmc button,#cmc select,#cmc input[type=text]{font:inherit;min-height:40px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 12px}
+#cmc button{cursor:pointer}#cmc button:disabled{opacity:.5;cursor:default}
+#cmc :focus-visible{outline:2px solid var(--go);outline-offset:1px}
+#cmc main{flex:1;overflow-y:auto}
+#cmc form{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+#cmc textarea{width:100%;height:92px;resize:vertical;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#cmc .row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+#cmc label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--dim)}#cmc label>*{font-size:15px}#cmc label.wide{flex:1 1 260px}
+#cmc label.tick{flex-direction:row;gap:9px;align-items:flex-start;font-size:14px;color:var(--ink)}#cmc .tick input{width:18px;height:18px;margin:2px 0 0;flex:none}
+#cmc .main{background:var(--go);color:var(--goink);border-color:var(--go);font-weight:600;min-width:130px}
+#cmc .starters{display:flex;flex-wrap:wrap;gap:8px}#cmc .starters button{font-size:14px;min-height:34px;padding:3px 11px;background:var(--soft)}
+#cmc .given{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border-radius:8px;padding:8px 8px 8px 12px;margin-top:10px}#cmc .given span{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
+#cmc .given audio{height:36px;max-width:100%}#cmc .given img{height:56px;border-radius:6px}
+#cmc .err{color:var(--bad);margin:0}#cmc .busy{padding:14px;border-bottom:1px solid var(--line);white-space:pre-wrap}#cmc .busy small{display:block}
+#cmc .made{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:9px;align-items:flex-start}#cmc .made p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#cmc .made audio{width:100%}#cmc .made img{max-width:100%;max-height:520px;border-radius:8px;display:block}#cmc .made p.note{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#cmc .off{display:flex;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--soft);font-size:14px}#cmc .off span{flex:1}
+#cmc.drop{outline:2px dashed var(--go);outline-offset:-5px}
+</style>
+<div id="cmc">
+ <header><b class="name"></b><small class="status" role="status">Connecting...</small></header>
+ <main>
+  <form>
+   <div class="give"><div class="row"><button type="button" class="pick"></button><button type="button" class="record">Record</button><small class="hint"></small></div>
+    <div class="given" hidden><span></span><button type="button">Remove</button></div><input type="file" hidden></div>
+   <label class="words" hidden>What is said in the recording (optional, makes the copy closer)<input type="text"></label>
+   <textarea></textarea>
+   <div class="starters"></div>
+   <label class="instruct" hidden><span></span><input type="text"></label>
+   <label class="avoid" hidden>Leave out (optional)<input type="text"></label>
+   <label class="tick" hidden><input type="checkbox"><span>This is my own voice, or I have the speaker's permission to copy it.</span></label>
+   <div class="row"><label class="language" hidden>Language<select></select></label><label class="voice" hidden>Voice<select></select></label>
+    <label class="speed" hidden>Speed<select><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select></label>
+    <label class="shape" hidden>Shape<select></select></label><button class="main go"></button></div>
+   <p class="err" role="alert" hidden></p>
+   <p class="note about" style="margin:0" hidden></p>
+  </form>
+  <div class="busy" aria-live="polite" hidden></div>
+  <div class="results"></div>
+ </main>
+ <div class="off" role="status" hidden><span></span><button type="button">Try again</button></div>
+</div>
+<script>
+(() => {
+const M = __MODEL__;
+const root = document.getElementById('cmc'), $ = s => root.querySelector(s), K = M.kind;
+const SAY = {speak: ['Speak', 'Type what it should say.'], clone: ['Speak', 'Type what the voice should say.'], listen: ['Write it down', ''], draw: ['Make picture', 'Describe the picture you want.']}[K];
+const box = $('textarea'), go = $('.go'), status = $('.status'), picker = $('.give input'), needs = K === 'clone' || K === 'listen';
+let online = false, connecting = false, jobId = 0, given = null, results = [], tries = 0, timer = 0, round = 0, recorder = null, sending = false;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const button = (text, act) => { const b = el('button', '', text); b.type = 'button'; b.onclick = act; return b; };
+
+/* The form shows only what this model can use */
+$('.name').textContent = M.purpose + ': ' + M.name;
+go.textContent = SAY[0]; box.placeholder = SAY[1]; box.setAttribute('aria-label', SAY[1] || 'Text');
+if (M.max_letters) box.maxLength = M.max_letters;
+const fill = (name, list) => { const s = $('.' + name + ' select'); s.replaceChildren(...list.map(([value, label]) => { const o = el('option', '', label); o.value = value; return o; })); $('.' + name).hidden = list.length < 2; };
+const pick = name => { const e = $('.' + name + ' select'); return e.value; };
+if (M.languages) fill('language', M.languages);
+const voices = () => { if (M.voices) fill('voice', M.voices.filter(v => !v[2] || v[2] === pick('language'))); };
+voices(); $('.language select').onchange = voices;
+if (M.shapes) fill('shape', Object.keys(M.shapes).map(s => [s, s]));
+$('.speed').hidden = !M.speed; $('.avoid').hidden = !M.avoids; $('.words').hidden = !M.wants_words; $('.tick').hidden = K !== 'clone';
+if (M.instruct) { $('.instruct').hidden = false; $('.instruct span').textContent = M.instruct[0]; $('.instruct input').placeholder = M.instruct[1]; }
+if (M.note) { $('.about').hidden = false; $('.about').textContent = M.note; }
+box.hidden = K === 'listen';
+$('.starters').replaceChildren(...(M.starters || []).map(t => button(t, () => { box.value = t; box.focus(); }))); $('.starters').hidden = !(M.starters || []).length;
+if (needs || M.edits) {
+  $('.pick').textContent = K === 'draw' ? 'Add a picture to change' : 'Choose a recording';
+  $('.hint').textContent = {clone: '5 to 15 seconds of one person speaking clearly.', listen: 'An audio or video file, up to 50 MB.', draw: 'Optional.'}[K];
+  picker.accept = K === 'draw' ? 'image/*' : 'audio/*,video/*'; $('.record').hidden = K === 'draw';
+} else $('.give').hidden = true;
+
+/* Talking to Colab */
+const WHY = {
+  slow: 'Colab is not answering. If Colab says "Reconnecting", give it a minute. If it stays that way, click Run all.',
+  ended: 'This Colab session has ended or restarted. Click Run all to start again.',
+  blocked: 'This window is no longer connected to Colab. Click Run all to open it again. If your session is still running, your results come back without a new download.',
+  engine: 'The model has stopped. Click Run all to start it again. It does not need to download again while this session is open.',
+};
+const lost = why => Object.assign(new Error(WHY[why]), {why});
+async function call(name, args = []) {
+  const kernel = window.google && google.colab && google.colab.kernel;
+  if (!kernel || kernel.accessAllowed === false) throw lost('blocked');
+  let clock;
+  const late = new Promise((_, no) => { clock = setTimeout(() => no(lost('slow')), 15000); });
+  try {
+    const r = await Promise.race([kernel.invokeFunction('cmc.' + name, args, {}), late]);
+    return r.data['application/json'];
+  } catch (e) {
+    if (e && e.why) throw e;
+    throw lost(/not found/i.test(String(e && e.message || e)) ? 'ended' : 'slow');
+  } finally { clearTimeout(clock); }
+}
+function offline(e) {
+  online = false; round++; show();
+  $('.off span').textContent = e.message; $('.off').hidden = false;
+  clearTimeout(timer);
+  // A few tries only. After that it waits for the person, so an idle page stays idle.
+  if (e.why === 'slow' && tries < 3) timer = setTimeout(connect, [2000, 8000, 20000][tries++]);
+}
+async function connect() {
+  if (connecting) return;
+  connecting = true; clearTimeout(timer);
+  let s;
+  try { s = await call('hello'); if (!s.ready) throw lost('engine'); }
+  catch (e) { offline(e); return; }
+  finally { connecting = false; }
+  online = true; tries = 0; $('.off').hidden = true;
+  const shown = new Set(results.map(r => r.id));
+  for (const r of s.results.slice().reverse()) if (!shown.has(r.id)) add(r);
+  jobId = s.job; show();
+  if (jobId) follow();
+}
+function show() {
+  status.textContent = !online ? 'Not connected' : jobId ? 'Working...' : 'Ready';
+  go.textContent = jobId ? 'Stop' : SAY[0];
+  go.disabled = !online || sending || !!recorder || !jobId && needs && !(given && given.id);
+  for (const b of [$('.pick'), $('.record')]) b.disabled = !online || sending;
+  $('.pick').disabled ||= !!recorder;
+}
+const problem = text => { $('form .err').textContent = text || ''; $('form .err').hidden = !text; };
+
+/* Making something */
+async function follow() {
+  const turn = ++round, id = jobId, busy = $('.busy');
+  busy.hidden = false; busy.replaceChildren(el('small', '', 'Working...'), el('span')); show();
+  try {
+    for (;;) {
+      const r = await call('poll', [id]);
+      if (turn !== round) return;
+      if (r.gone) throw lost('ended');
+      busy.firstChild.textContent = r.step || 'Working...'; if (r.text) busy.lastChild.textContent = r.text;
+      if (r.done) { jobId = 0; if (r.error) problem(r.error); if (r.result) add(r.result, true); break; }
+      await new Promise(f => setTimeout(f, 500));
+      if (turn !== round) return;
+    }
+  } catch (e) { if (turn === round) offline(e); }
+  finally { if (turn === round || !online) busy.hidden = true; }
+  show();
+}
+$('form').onsubmit = async e => {
+  e.preventDefault(); if (!online) return;
+  if (jobId) { go.disabled = true; $('.busy small').textContent = 'Stopping...'; call('stop', [jobId]).catch(offline); return; }
+  problem('');
+  if (K !== 'listen' && !box.value.trim()) { problem(SAY[1]); box.focus(); return; }
+  if (M.needs_instruct && !$('.instruct input').value.trim()) { problem('Describe the voice first.'); $('.instruct input').focus(); return; }
+  if (K === 'clone' && !$('.tick input').checked) { problem('Tick the box to confirm that you may use this voice.'); $('.tick input').focus(); return; }
+  const want = {text: box.value, [K === 'draw' ? 'picture' : 'sound']: given && given.id, allowed: $('.tick input').checked, words: $('.words input').value,
+    instruct: $('.instruct input').value.trim(), avoid: $('.avoid input').value, shape: M.shapes ? pick('shape') : '', language: M.languages ? pick('language') : '',
+    voice: M.voices ? pick('voice') : ''};
+  if (M.speed) want.speed = Number(pick('speed'));
+  sending = true; show();
+  try { const r = await call('make', [JSON.stringify(want)]); if (r.error) problem(r.error); else jobId = r.id; }
+  catch (err) { offline(err); return; }
+  finally { sending = false; show(); }
+  if (jobId) follow();
+};
+async function take(r) {
+  const parts = [];
+  for (let at = 0, size = 1; at < size;) {
+    const got = await call('take', [r.id, at]);
+    if (got.gone) return null;
+    size = got.size; const bytes = Uint8Array.from(atob(got.data), c => c.charCodeAt(0));
+    if (!bytes.length) return null;
+    parts.push(bytes); at += bytes.length;
+  }
+  return new Blob(parts, {type: r.type === 'sound' ? 'audio/wav' : 'image/png'});
+}
+function saveAs(name, blob) {
+  const a = el('a'); a.href = URL.createObjectURL(blob); a.download = name; root.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function add(r, fresh) {
+  if (results.some(o => o.id === r.id)) return;
+  results.push(r);
+  const card = el('div', 'made'), tools = el('div', 'row');
+  const name = (r.title.toLowerCase().replace(/\.\w+$/, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'result');
+  const remove = button('Remove', () => { card.remove(); results = results.filter(o => o !== r); call('remove', [r.id]).catch(offline); });
+  if (r.type === 'text') {
+    const copy = button('Copy', async () => {
+      try { await navigator.clipboard.writeText(r.text); }
+      catch { const t = el('textarea'); t.value = r.text; root.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+      copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy', 1200);
+    });
+    tools.append(copy, button('Download', () => saveAs(name + '.txt', new Blob([r.text], {type: 'text/plain'}))), remove);
+    card.append(el('p', 'note', r.title), el('p', '', r.text), tools);
+  } else {
+    const media = el(r.type === 'sound' ? 'audio' : 'img'), wait = el('small', '', 'Loading...');
+    let blob = null;
+    const save = button('Download', () => blob && saveAs(name + (r.type === 'sound' ? '.wav' : '.png'), blob)); save.disabled = true;
+    const get = async () => {
+      try { blob = await take(r); } catch (e) { wait.replaceChildren(button('Show it', get)); offline(e); return; }
+      if (!blob) { wait.textContent = 'This one is no longer in the Colab session.'; return; }
+      media.src = URL.createObjectURL(blob); wait.replaceWith(media); save.disabled = false;
+      if (fresh && r.type === 'sound') media.play().catch(() => {});
+    };
+    if (r.type === 'sound') { media.controls = true; media.setAttribute('aria-label', r.title); } else media.alt = r.title;
+    tools.append(save); 
+    if (M.edits) tools.append(button('Change this picture', () => { if (blob) { give(new File([blob], name + '.png')); $('main').scrollTop = 0; box.value = ''; box.placeholder = 'Say what to change.'; box.focus(); } }));
+    tools.append(remove); card.append(wait, el('p', 'note', r.title), tools); get();
+  }
+  $('.results').prepend(card);
+  if (fresh) $('main').scrollTo({top: $('.results').offsetTop - $('main').offsetTop - 60, behavior: 'smooth'});
+}
+
+/* Recordings and pictures go to this Colab session in small pieces, the size Colab's own upload uses. */
+const PIECE = 100 * 1024;
+function drop() { given = null; $('.given').hidden = true; for (const m of root.querySelectorAll('.given audio,.given img')) m.remove(); if (K === 'draw') box.placeholder = SAY[1]; show(); }
+async function give(file) {
+  if (!online || sending) return;
+  drop(); problem('');
+  if (file.size > 50e6) return problem('Files can be up to 50 MB.');
+  const g = given = {id: 0}, label = $('.given span'); sending = true; show();
+  $('.given').hidden = false; label.textContent = file.name + ', sending...';
+  const media = el(K === 'draw' ? 'img' : 'audio'); media.controls = true; media.src = URL.createObjectURL(file); if (K === 'draw') media.alt = file.name;
+  label.after(media);
+  try {
+    const r = await call('upload', [file.name, file.size]);
+    if (r.error) { drop(); return problem(r.error); }
+    let next = 0, sent = 0;
+    const worker = async () => {
+      while (next < file.size && given === g) {
+        const at = next; next += PIECE;
+        const bytes = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+        if ((await call('piece', [r.id, at, btoa(String.fromCharCode.apply(null, bytes))])).gone) throw lost('ended');
+        sent += bytes.length; label.textContent = file.name + ', sending ' + Math.round(sent / file.size * 100) + '%';
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    if (given === g) { g.id = r.id; label.textContent = file.name; if (K === 'draw') box.placeholder = 'Say what to change.'; }
+  } catch (e) { if (given === g) drop(); if (e.why) offline(e); else problem('That file could not be read.'); }
+  finally { sending = false; show(); }
+}
+$('.pick').onclick = () => picker.click();
+picker.onchange = () => { const f = picker.files[0]; picker.value = ''; if (f) give(f); };
+$('.given button').onclick = drop;
+$('.record').onclick = async () => {
+  if (recorder) { recorder.stop(); return; }
+  let mic;
+  try { mic = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch { problem('The microphone could not be used. Allow it in your browser, or choose a recording instead.'); return; }
+  const parts = []; recorder = new MediaRecorder(mic); problem('');
+  const start = Date.now(), b = $('.record'), tick = () => { b.textContent = 'Stop recording, ' + Math.round((Date.now() - start) / 1000) + ' s'; }, clock = setInterval(tick, 500);
+  const end = K === 'clone' ? setTimeout(() => recorder && recorder.stop(), 15000) : 0;
+  recorder.ondataavailable = e => parts.push(e.data);
+  recorder.onstop = () => {
+    clearInterval(clock); clearTimeout(end); b.textContent = 'Record'; mic.getTracks().forEach(t => t.stop());
+    const type = recorder.mimeType; recorder = null; show(); give(new File(parts, 'My recording', {type}));
+  };
+  recorder.start(); tick(); show();
+};
+const carries = e => !$('.give').hidden && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+root.ondragover = e => { if (carries(e)) { e.preventDefault(); root.classList.add('drop'); } };
+root.ondragleave = e => { if (!root.contains(e.relatedTarget)) root.classList.remove('drop'); };
+root.ondrop = e => { if (carries(e)) { e.preventDefault(); root.classList.remove('drop'); if (e.dataTransfer.files[0]) give(e.dataTransfer.files[0]); } };
+$('.off button').onclick = () => { tries = 0; connect(); };
+// Coming back to the tab is the moment a dropped connection matters.
+const back = () => { if (!online && !document.hidden) { tries = 0; connect(); } };
+document.addEventListener('visibilitychange', back);
+window.addEventListener('online', back);
+show(); status.textContent = 'Connecting...'; connect();
+})();
+</script>

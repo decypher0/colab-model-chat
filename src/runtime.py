@@ -1,67 +1,10 @@
-# Uses only what Python and Colab already include. Never pip install here: it can break Colab's own packages.
-import ast, base64, csv, difflib, glob, hashlib, io, json, os, re, shutil, signal, subprocess, sys, tarfile, threading, time, urllib.error, urllib.request, zipfile
-import xml.etree.ElementTree as ET
-
+# The chat. src/common.py comes before this in the notebook.
 LLAMA = "b12939"  # llama.cpp release this notebook was written for
-WORK = os.environ.get("CMC_WORK", "/content/colab-model-chat")
-URL = "http://127.0.0.1:8177"  # only reachable inside this Colab machine
 MAX_REPLY = 4096    # tokens always kept free for the answer
 LONG_REPLY = 8192   # an answer may grow to this when there is room, so a changed file can be written in full
 MAX_WHOLE = 5000    # tokens in the longest file the model is asked to write out in full
-DRIVE = os.environ.get("CMC_DRIVE", "/content/drive/MyDrive")
-FILE = MODEL.get("save_as", MODEL["file"])  # two makers can use the same file name
-MODEL_URL = f"https://huggingface.co/{MODEL['repo']}/resolve/main/{MODEL['file']}"
-
-
-def say(text):
-    print(text, flush=True)
-
-
-def stop_with(text):
-    raise SystemExit("\n" + text)
-
-
-def check_gpu():
-    try:
-        out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
-                             capture_output=True, text=True)
-    except FileNotFoundError:
-        out = None
-    if out is None or out.returncode != 0:
-        stop_with("No GPU found. In the menu choose Runtime > Change runtime type > T4 GPU > Save, "
-                  "then click Run all again. If Colab offers no GPU, its free quota is used up for now; try later.")
-    say("GPU: " + out.stdout.strip())
-
-
-def download(url, path, label):
-    """Download with progress. A dropped or stalled connection resumes by itself."""
-    if os.path.exists(path):
-        return
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    part = path + ".part"
-    problem = ""
-    for attempt in range(6):
-        if attempt:
-            say(f"{label}: connection problem, trying again ({attempt} of 5)...")
-            time.sleep(2 * attempt)
-        curl = subprocess.Popen(["curl", "-fsSL", "-C", "-", "--connect-timeout", "20", "--speed-limit", "10000",
-                                 "--speed-time", "30", "-o", part, url], stderr=subprocess.PIPE, text=True)
-        try:
-            while True:
-                try:
-                    problem = curl.communicate(timeout=10)[1].strip()
-                    break
-                except subprocess.TimeoutExpired:
-                    if os.path.exists(part):
-                        say(f"{label}: {os.path.getsize(part) / 1e9:.1f} GB so far")
-        finally:
-            curl.kill()  # if the cell is interrupted, do not leave a second writer behind
-        if curl.returncode == 0:
-            os.rename(part, path)
-            return
-        if curl.returncode in (22, 33) and os.path.exists(part):
-            os.remove(part)  # the server refused to resume, so start this file again
-    stop_with(f"{label} could not be downloaded. Check your connection and click Run all again.\nDetails: {problem}")
+ENGINE = {"health": "/health"}
+MODEL_FILE = file_name(MODEL)
 
 
 def fetch_engine():
@@ -83,157 +26,17 @@ def fetch_engine():
     return glob.glob(WORK + "/engine/**/llama-server", recursive=True)[0]
 
 
-def connect_drive():
-    """Returns the folder for saved models, or None. Drive is only a convenience, so a problem never stops the chat."""
-    if not KEEP_IN_DRIVE:
-        return None
-    say("Connecting Google Drive. Colab may ask for your permission...")
-    try:
-        from google.colab import drive
-        drive.mount("/content/drive")
-        folder = DRIVE + "/Colab Model Chat"
-        os.makedirs(folder, exist_ok=True)
-        return folder
-    except Exception as e:
-        say(f"Google Drive was not connected, so the model will not be kept there. ({e})")
-        return None
-
-
-def model_size():
-    """The exact size of the model file online, or None if that can't be checked."""
-    try:
-        req = urllib.request.Request(MODEL_URL, method="HEAD")
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return int(r.headers["Content-Length"])
-    except (OSError, TypeError, ValueError):
-        return None
-
-
-def copy_file(source, target, label):
-    """Copy under a temporary name, so an interrupted copy is never mistaken for a whole model."""
-    part = target + ".part"
-    try:
-        with open(source, "rb") as a, open(part, "wb") as b:
-            shown = time.time()
-            while block := a.read(16 << 20):
-                b.write(block)
-                if time.time() - shown > 10:
-                    say(f"{label}: {b.tell() / 1e9:.1f} GB so far")
-                    shown = time.time()
-        if os.path.getsize(part) != os.path.getsize(source):
-            raise OSError("the copy is incomplete")
-        os.replace(part, target)
-    except BaseException:
-        if os.path.exists(part):
-            os.remove(part)
-        raise
-
-
-def fetch_model(folder):
-    path = WORK + "/models/" + FILE
-    if os.path.exists(path):
-        say("The model is already in this Colab session. No download needed.")
-        return path
-    saved = folder and os.path.join(folder, FILE)
-    if saved and os.path.exists(saved):
-        if os.path.getsize(saved) == (model_size() or os.path.getsize(saved)):
-            say("Copying the model from your Google Drive. No download needed...")
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            try:
-                copy_file(saved, path, "Copy from Drive")
-                return path
-            except OSError as e:
-                say(f"The copy in Google Drive could not be read, so the model will be downloaded. ({e})")
-        else:
-            say("The copy in Google Drive is incomplete or out of date, so the model will be downloaded.")
-    say(f"Downloading {MODEL['name']} (about {MODEL['size_gb']} GB). This usually takes a few minutes. Keep this tab open...")
-    download(MODEL_URL, path, "Model")
-    return path
-
-
-def keep_in_drive(folder, path):
-    """Returns a line to show under the chat."""
-    saved = os.path.join(folder, FILE)
-    size = os.path.getsize(path)
-    if os.path.exists(saved) and os.path.getsize(saved) == size:
-        return "The model is in your Google Drive, in the folder Colab Model Chat."
-    try:
-        if shutil.disk_usage(DRIVE).free < size:
-            return f"The model was not kept in Google Drive: it needs {size / 1e9:.1f} GB of free space there."
-        say("Saving the model to your Google Drive...")
-        copy_file(path, saved, "Save to Drive")
-    except OSError as e:
-        return f"The model could not be saved to Google Drive ({e}). The chat still works."
-    return ("Google Drive is now uploading the model in the background. Keep this session open for several minutes so it can finish. "
-            "It will be in the folder Colab Model Chat, which you can delete at any time.")
-
-
-def healthy():
-    try:
-        with urllib.request.urlopen(URL + "/health", timeout=3) as r:
-            return r.status == 200
-    except OSError:
-        return False
-
-
-def engine_record():
-    try:
-        with open(WORK + "/engine.json") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
-
-
-def engine_ready():
-    return healthy() and engine_record().get("model") == FILE
-
-
-def stop_old_engine():
-    """Clear out an engine left half-started, stuck, or running another model, so it frees the GPU."""
-    pid = engine_record().get("pid")
-    for _ in range(50):
-        try:
-            with open(f"/proc/{pid}/cmdline") as f:
-                if "llama-server" not in f.read():
-                    return
-            os.kill(pid, signal.SIGKILL)
-        except OSError:
-            return
-        time.sleep(0.2)
-
-
-def start_engine(binary, model_path):
-    stop_old_engine()
+def start_chat_engine(binary, model_path):
     say("Loading the model onto the GPU...")
-    env = dict(os.environ)
-    libs = {os.path.dirname(p) for p in glob.glob(WORK + "/engine/**/*.so*", recursive=True)}
-    env["LD_LIBRARY_PATH"] = ":".join(sorted(libs) + [env.get("LD_LIBRARY_PATH", "")]).strip(":")
     args = [binary, "-m", model_path, "--host", "127.0.0.1", "--port", URL.rsplit(":", 1)[1],
             "-ngl", "99", "-c", str(MODEL["context"]), "-np", "1", "--jinja", "--no-ui"]
     if "template" in MODEL:
         with open(WORK + "/template.jinja", "w", encoding="utf-8") as f:
             f.write(MODEL["template"])
         args += ["--chat-template-file", WORK + "/template.jinja"]
-    log_path = WORK + "/engine.log"
-    with open(log_path, "w") as log:
-        # Its own session, so stopping the cell or restarting Python does not take the loaded model down.
-        proc = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, env=env, start_new_session=True)
-    with open(WORK + "/engine.json", "w") as f:
-        json.dump({"pid": proc.pid, "model": FILE}, f)
-    for _ in range(300):
-        if healthy():
-            return
-        if proc.poll() is not None:
-            break
-        time.sleep(1)
-    proc.kill()
-    with open(log_path, errors="replace") as f:
-        stop_with("The model did not start. Last lines of its log:\n" + "".join(f.readlines()[-25:]))
-
-
-def post(path, body, timeout=600):
-    req = urllib.request.Request(URL + path, json.dumps(body).encode(), {"Content-Type": "application/json"})
-    return urllib.request.urlopen(req, timeout=timeout)
+    log = start_engine(args, WORK + "/engine")
+    if log is not None:
+        stop_with("The model did not start. Last lines of its log:\n" + log)
 
 
 def count(text):
@@ -1144,23 +947,6 @@ def new_job(done=False):
             "read": [], "full": []}
 
 
-def load(path, empty=list):
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return empty()
-
-
-def save(path, value):
-    try:
-        with open(path + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(value, f)
-        os.replace(path + ".tmp", path)
-    except OSError:
-        pass  # the chat still works, it just can't be restored later
-
-
 def save_chat():
     save(CHAT_FILE, chat)
 
@@ -1426,16 +1212,15 @@ def main():
     global project_home
     folder = connect_drive()
     project_home = folder and folder + "/Projects"
-    path = WORK + "/models/" + FILE
     if engine_ready():
         say("The model is still running. Opening the chat...")
     else:
         check_gpu()
-        path = fetch_model(folder)
-        start_engine(fetch_engine(), path)
+        path = fetch_model(folder, MODEL)
+        start_chat_engine(fetch_engine(), path)
     drive_note = ""
     if KEEP_IN_DRIVE:
-        drive_note = keep_in_drive(folder, path) if folder else "Google Drive was not connected, so the model was not kept there. The chat still works."
+        drive_note = keep_in_drive(folder, MODEL) if folder else "Google Drive was not connected, so the model was not kept there. The chat still works."
     for name, function in {"hello": on_hello, "send": on_send, "poll": on_poll, "stop": on_stop, "reset": on_reset,
                            "upload": on_upload, "piece": on_piece, "files": on_files, "remove": on_remove,
                            "version": on_version, "undo": on_undo,

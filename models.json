@@ -60,6 +60,463 @@
       "tested": "cpu"
     }
   ],
+  "studio": [
+    {
+      "id": "kokoro-82m",
+      "purpose": "Text to speech",
+      "kind": "speak",
+      "name": "Kokoro 82M",
+      "summary": "Tiny and fast, with 40 clear voices in English, Hindi and five more languages.",
+      "repo": "hexgrad/Kokoro-82M",
+      "base": "hexgrad/Kokoro-82M",
+      "params": 82000000,
+      "license": "apache-2.0",
+      "note": "",
+      "family": "kokoro_tts",
+      "task": "tts",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Kokoro-82M-GGUF/kokoro-82m-q8_0.gguf", "save_as": "kokoro-82m-q8_0.gguf", "size_gb": 0.2}
+      ],
+      "languages": "en-us en-gb hi es fr-fr it pt-br zh",
+      "voices": {
+        "en-us": {
+          "af_heart": "Heart (woman)",
+          "af_bella": "Bella (woman)",
+          "af_nicole": "Nicole (woman)",
+          "af_aoede": "Aoede (woman)",
+          "af_kore": "Kore (woman)",
+          "af_sarah": "Sarah (woman)",
+          "af_alloy": "Alloy (woman)",
+          "af_nova": "Nova (woman)",
+          "am_fenrir": "Fenrir (man)",
+          "am_michael": "Michael (man)",
+          "am_puck": "Puck (man)",
+          "am_echo": "Echo (man)",
+          "am_eric": "Eric (man)"
+        },
+        "en-gb": {"bf_emma": "Emma (woman)", "bf_isabella": "Isabella (woman)", "bf_alice": "Alice (woman)", "bf_lily": "Lily (woman)", "bm_fable": "Fable (man)", "bm_george": "George (man)", "bm_daniel": "Daniel (man)", "bm_lewis": "Lewis (man)"},
+        "hi": {"hf_alpha": "Alpha (woman)", "hf_beta": "Beta (woman)", "hm_omega": "Omega (man)", "hm_psi": "Psi (man)"},
+        "es": {"ef_dora": "Dora (woman)", "em_alex": "Alex (man)"},
+        "fr-fr": {"ff_siwis": "Siwis (woman)"},
+        "it": {"if_sara": "Sara (woman)", "im_nicola": "Nicola (man)"},
+        "pt-br": {"pf_dora": "Dora (woman)", "pm_alex": "Alex (man)"},
+        "zh": {"zf_xiaobei": "Xiaobei (woman)", "zf_xiaoni": "Xiaoni (woman)", "zf_xiaoxiao": "Xiaoxiao (woman)", "zf_xiaoyi": "Xiaoyi (woman)", "zm_yunjian": "Yunjian (man)", "zm_yunxi": "Yunxi (man)", "zm_yunxia": "Yunxia (man)", "zm_yunyang": "Yunyang (man)"}
+      },
+      "speed": true,
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 0.2
+    },
+    {
+      "id": "supertonic-3",
+      "purpose": "Text to speech",
+      "kind": "speak",
+      "name": "Supertonic 3",
+      "summary": "Very quick speech in 31 languages, with ten voices that work in all of them.",
+      "repo": "Supertone/supertonic-3",
+      "base": "Supertone/supertonic-3",
+      "params": 99000000,
+      "license": "openrail",
+      "note": "",
+      "family": "supertonic",
+      "task": "tts",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Supertonic-3-GGUF/supertonic-3-q8_0.gguf", "save_as": "supertonic-3-q8_0.gguf", "size_gb": 0.2}
+      ],
+      "languages": "en ko ja ar bg cs da de el es et fi fr hi hr hu id it lt lv nl pl pt ro ru sk sl sv tr uk vi",
+      "voices": {
+        "": {"F1": "Woman 1", "F2": "Woman 2", "F3": "Woman 3", "F4": "Woman 4", "F5": "Woman 5", "M1": "Man 1", "M2": "Man 2", "M3": "Man 3", "M4": "Man 4", "M5": "Man 5"}
+      },
+      "speed": true,
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 0.2
+    },
+    {
+      "id": "qwen3-tts-custom-voice",
+      "purpose": "Text to speech",
+      "kind": "speak",
+      "name": "Qwen3 TTS Custom Voice",
+      "summary": "Lifelike speech you can direct: tell it to sound happy, calm or like a whisper.",
+      "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "base": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "params": 1916676352,
+      "license": "apache-2.0",
+      "note": "",
+      "family": "qwen3_tts",
+      "task": "tts",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf", "save_as": "qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf", "size_gb": 2.8}
+      ],
+      "languages": "en zh ja ko de fr ru pt es it",
+      "voices": {
+        "": {"ryan": "Ryan (man)", "aiden": "Aiden (man)", "serena": "Serena (woman)", "vivian": "Vivian (woman)", "ono_anna": "Ono Anna (woman)", "sohee": "Sohee (woman)", "dylan": "Dylan (man)", "eric": "Eric (man)", "uncle_fu": "Uncle Fu (man)"}
+      },
+      "instruct": ["How to say it (optional)", "Warm and slow, like a bedtime story"],
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 2.8
+    },
+    {
+      "id": "qwen3-tts-voice-design",
+      "purpose": "Text to speech",
+      "kind": "speak",
+      "name": "Qwen3 TTS Voice Design",
+      "summary": "Describe a voice in words and it speaks with it, with no recording needed.",
+      "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "base": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+      "params": 1916676352,
+      "license": "apache-2.0",
+      "note": "",
+      "family": "qwen3_tts",
+      "task": "vdes",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF/qwen3-tts-12hz-1.7b-voicedesign-q8_0.gguf", "save_as": "qwen3-tts-12hz-1.7b-voicedesign-q8_0.gguf", "size_gb": 2.8}
+      ],
+      "languages": "en zh ja ko de fr ru pt es it",
+      "instruct": ["Describe the voice", "An old sea captain, deep and gravelly, speaking slowly"],
+      "needs_instruct": true,
+      "max_letters": 400,
+      "part": 400,
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 2.8
+    },
+    {
+      "id": "qwen3-tts-voice-clone",
+      "purpose": "Voice cloning",
+      "kind": "clone",
+      "name": "Qwen3 TTS Voice Clone",
+      "summary": "Copies a voice from a few seconds of speech and says whatever you type, in ten languages.",
+      "repo": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "base": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+      "params": 1928677440,
+      "license": "apache-2.0",
+      "note": "Only copy your own voice, or one you have clear permission to use. Colab bans deepfakes, and copying someone's voice to deceive people is illegal in many places.",
+      "family": "qwen3_tts",
+      "task": "clon",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Qwen3-TTS-12Hz-1.7B-Base-GGUF/qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf", "save_as": "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf", "size_gb": 2.7}
+      ],
+      "languages": "en zh ja ko de fr ru pt es it",
+      "wants_words": true,
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 2.7
+    },
+    {
+      "id": "voxcpm2",
+      "purpose": "Voice cloning",
+      "kind": "clone",
+      "name": "VoxCPM2",
+      "summary": "Copies a voice and speaks 30 languages with it, including Hindi, in clear 48 kHz sound.",
+      "repo": "openbmb/VoxCPM2",
+      "base": "openbmb/VoxCPM2",
+      "params": 2290004544,
+      "license": "apache-2.0",
+      "note": "Only copy your own voice, or one you have clear permission to use. Colab bans deepfakes, and copying someone's voice to deceive people is illegal in many places.",
+      "family": "voxcpm2",
+      "task": "tts",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "VoxCPM2-GGUF/voxcpm2-q8_0.gguf", "save_as": "voxcpm2-q8_0.gguf", "size_gb": 3.0}
+      ],
+      "languages": "en ar my zh da nl fi fr de el he hi id it ja km ko lo ms no pl pt ru es sw sv tl th tr vi",
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 3.0
+    },
+    {
+      "id": "chatterbox-multilingual",
+      "purpose": "Voice cloning",
+      "kind": "clone",
+      "name": "Chatterbox Multilingual",
+      "summary": "Copies a voice with natural emotion in 21 languages, including Hindi.",
+      "repo": "ResembleAI/chatterbox",
+      "base": "ResembleAI/chatterbox",
+      "license": "mit",
+      "note": "Only copy your own voice, or one you have clear permission to use. Colab bans deepfakes, and copying someone's voice to deceive people is illegal in many places.",
+      "family": "chatterbox",
+      "task": "tts",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Chatterbox-GGUF/chatterbox-q8_0.gguf", "save_as": "chatterbox-q8_0.gguf", "size_gb": 2.1}
+      ],
+      "languages": "en ar da de el es fi fr hi it ja ko ms nl no pl pt sv sw tr zh",
+      "max_tokens": 384,
+      "part": 200,
+      "starters": ["Hello! This voice was made by a small open model, running on a free computer.", "Once upon a time, a lighthouse keeper found a letter in a bottle.", "Welcome back. Today we will learn how rain is made."],
+      "tested": "cpu",
+      "size_gb": 2.1
+    },
+    {
+      "id": "telegram-tinyasr",
+      "purpose": "Speech to text",
+      "kind": "listen",
+      "name": "Telegram TinyASR",
+      "summary": "Telegram's tiny model. Writes down speech in 23 languages from a file of about 45 MB.",
+      "repo": "TelegramMessenger/TinyASR",
+      "base": "TelegramMessenger/TinyASR",
+      "license": "gpl-3.0",
+      "note": "",
+      "family": "tinyasr",
+      "task": "asr",
+      "size_gb": 0.05,
+      "languages": "ar en es it pt fa km ru uk fr de hi mr ur id ms pl cs sk tr az uz zh",
+      "packs": [
+        {
+          "id": "ar",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-ar-q4_0.gguf",
+          "languages": ["ar"],
+          "size_gb": 0.05
+        },
+        {
+          "id": "en-es-it-pt",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-en-es-it-pt-q4_0.gguf",
+          "languages": ["en", "es", "it", "pt"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "en-fa",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-en-fa-q4_0.gguf",
+          "languages": ["fa"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "en-km",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-en-km-q4_0.gguf",
+          "languages": ["km"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "en-ru-uk",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-en-ru-uk-q4_0.gguf",
+          "languages": ["ru", "uk"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "fr-de",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-fr-de-q4_0.gguf",
+          "languages": ["fr", "de"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "hi-mr-ur",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-hi-mr-ur-q4_0.gguf",
+          "languages": ["hi", "mr", "ur"],
+          "size_gb": 0.05
+        },
+        {
+          "id": "id-ms",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-id-ms-q4_0.gguf",
+          "languages": ["id", "ms"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "pl-cs-sk",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-pl-cs-sk-q4_0.gguf",
+          "languages": ["pl", "cs", "sk"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "tr-az",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-tr-az-q4_0.gguf",
+          "languages": ["tr", "az"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "uz",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-uz-q4_0.gguf",
+          "languages": ["uz"],
+          "size_gb": 0.04
+        },
+        {
+          "id": "zh",
+          "repo": "amx-community/TinyASR-GGUF",
+          "file": "tinyasr-zh-q4_0.gguf",
+          "languages": ["zh"],
+          "size_gb": 0.06
+        }
+      ],
+      "tested": "cpu"
+    },
+    {
+      "id": "qwen3-asr",
+      "purpose": "Speech to text",
+      "kind": "listen",
+      "name": "Qwen3 ASR 1.7B",
+      "summary": "Writes down speech in 30 languages, including Hindi, and works out the language itself.",
+      "repo": "Qwen/Qwen3-ASR-1.7B",
+      "base": "Qwen/Qwen3-ASR-1.7B",
+      "params": 2349217408,
+      "license": "apache-2.0",
+      "note": "",
+      "family": "qwen3_asr",
+      "task": "asr",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Qwen3-ASR-1.7B-GGUF/qwen3-asr-1.7b-q8_0.gguf", "save_as": "qwen3-asr-1.7b-q8_0.gguf", "size_gb": 2.5}
+      ],
+      "languages": "auto en zh yue ar de fr es pt id it ko ru th vi ja tr hi ms nl sv da fi pl cs fil fa el hu mk ro",
+      "tested": "cpu",
+      "size_gb": 2.5
+    },
+    {
+      "id": "cohere-transcribe-2",
+      "purpose": "Speech to text",
+      "kind": "listen",
+      "name": "Cohere Transcribe 2",
+      "summary": "Accurate notes from meetings and interviews in 14 languages.",
+      "repo": "CohereLabs/cohere-transcribe-2.0",
+      "base": "CohereLabs/cohere-transcribe-2.0",
+      "params": 2147302279,
+      "license": "apache-2.0",
+      "note": "",
+      "family": "cohere_asr2",
+      "task": "asr",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf", "save_as": "cohere-transcribe-2.0-q8_0.gguf", "size_gb": 2.4}
+      ],
+      "languages": "auto en ar zh nl fr de el it ja ko pl pt es vi",
+      "tested": "cpu",
+      "size_gb": 2.4
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v3",
+      "purpose": "Speech to text",
+      "kind": "listen",
+      "name": "Parakeet TDT 0.6B v3",
+      "summary": "Very fast writing down of long recordings in 25 European languages.",
+      "repo": "nvidia/parakeet-tdt-0.6b-v3",
+      "base": "nvidia/parakeet-tdt-0.6b-v3",
+      "params": 627057286,
+      "license": "cc-by-4.0",
+      "note": "",
+      "family": "parakeet_tdt",
+      "task": "asr",
+      "files": [
+        {"repo": "audio-cpp/audio.cpp-gguf", "file": "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-q8_0.gguf", "save_as": "parakeet-tdt-0.6b-v3-q8_0.gguf", "size_gb": 0.9}
+      ],
+      "tested": "cpu",
+      "size_gb": 0.9
+    },
+    {
+      "id": "z-image-turbo",
+      "purpose": "Image generation",
+      "kind": "draw",
+      "name": "Z-Image Turbo",
+      "summary": "Detailed, realistic pictures in nine steps. Good at putting readable words in a picture.",
+      "repo": "Tongyi-MAI/Z-Image-Turbo",
+      "base": "Tongyi-MAI/Z-Image-Turbo",
+      "params": 6154908736,
+      "license": "apache-2.0",
+      "note": "Don't make sexual pictures, or fake pictures of real people. Colab bans deepfakes.",
+      "steps": 9,
+      "cfg": 1,
+      "shapes": {
+        "Square": [1024, 1024],
+        "Wide": [1216, 832],
+        "Tall": [832, 1216]
+      },
+      "starters": ["A cosy bookshop on a rainy evening, warm light in the windows", "A paper boat sailing across a map, soft watercolour", "A robot gardener watering sunflowers, children's book style"],
+      "files": [
+        {"flag": "--diffusion-model", "repo": "leejet/Z-Image-Turbo-GGUF", "file": "z_image_turbo-Q6_K.gguf", "size_gb": 5.3},
+        {"flag": "--llm", "repo": "unsloth/Qwen3-4B-GGUF", "file": "Qwen3-4B-Q4_K_M.gguf", "save_as": "image-text-qwen3-4b.gguf", "size_gb": 2.5, "name": "the part that reads your description"},
+        {"flag": "--vae", "repo": "Comfy-Org/z_image_turbo", "file": "split_files/vae/ae.safetensors", "save_as": "z-image-vae.safetensors", "size_gb": 0.3, "name": "the part that finishes the picture"}
+      ],
+      "tested": "cpu",
+      "size_gb": 8.1
+    },
+    {
+      "id": "flux.2-klein-4b",
+      "purpose": "Image generation",
+      "kind": "draw",
+      "name": "FLUX.2 klein 4B",
+      "summary": "Makes pictures in four quick steps, and changes a picture you give it.",
+      "repo": "black-forest-labs/FLUX.2-klein-4B",
+      "base": "black-forest-labs/FLUX.2-klein-4B",
+      "params": 3875544576,
+      "license": "apache-2.0",
+      "note": "Don't make sexual pictures, or fake pictures of real people. Colab bans deepfakes.",
+      "edits": true,
+      "steps": 4,
+      "cfg": 1,
+      "shapes": {
+        "Square": [1024, 1024],
+        "Wide": [1216, 832],
+        "Tall": [832, 1216]
+      },
+      "starters": ["A cosy bookshop on a rainy evening, warm light in the windows", "A paper boat sailing across a map, soft watercolour", "A robot gardener watering sunflowers, children's book style"],
+      "files": [
+        {"flag": "--diffusion-model", "repo": "leejet/FLUX.2-klein-4B-GGUF", "file": "flux-2-klein-4b-Q8_0.gguf", "size_gb": 4.3},
+        {"flag": "--llm", "repo": "unsloth/Qwen3-4B-GGUF", "file": "Qwen3-4B-Q4_K_M.gguf", "save_as": "image-text-qwen3-4b.gguf", "size_gb": 2.5, "name": "the part that reads your description"},
+        {"flag": "--vae", "repo": "Comfy-Org/Flux-2-Klein-4B", "file": "split_files/vae/flux2-vae.safetensors", "save_as": "flux2-vae.safetensors", "size_gb": 0.3, "name": "the part that finishes the picture"}
+      ],
+      "tested": "cpu",
+      "size_gb": 7.1
+    },
+    {
+      "id": "stable-diffusion-xl",
+      "purpose": "Image generation",
+      "kind": "draw",
+      "name": "Stable Diffusion XL",
+      "summary": "The well-known all-rounder, for art and photos in many styles.",
+      "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+      "base": "stabilityai/stable-diffusion-xl-base-1.0",
+      "params": 3500000000,
+      "license": "openrail++",
+      "note": "Don't make sexual pictures, or fake pictures of real people. Colab bans deepfakes.",
+      "avoids": true,
+      "steps": 20,
+      "cfg": 6,
+      "shapes": {
+        "Square": [1024, 1024],
+        "Wide": [1216, 832],
+        "Tall": [832, 1216]
+      },
+      "starters": ["A cosy bookshop on a rainy evening, warm light in the windows", "A paper boat sailing across a map, soft watercolour", "A robot gardener watering sunflowers, children's book style"],
+      "files": [
+        {"flag": "-m", "repo": "stabilityai/stable-diffusion-xl-base-1.0", "file": "sd_xl_base_1.0.safetensors", "size_gb": 6.9},
+        {"flag": "--vae", "repo": "madebyollin/sdxl-vae-fp16-fix", "file": "sdxl_vae.safetensors", "size_gb": 0.3, "name": "the part that finishes the picture"}
+      ],
+      "tested": "cpu",
+      "size_gb": 7.2
+    },
+    {
+      "id": "stable-diffusion-1.5",
+      "purpose": "Image generation",
+      "kind": "draw",
+      "name": "Stable Diffusion 1.5",
+      "summary": "The small classic. Older and simpler, and the lightest to run.",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "base": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "params": 1066000000,
+      "license": "creativeml-openrail-m",
+      "note": "Don't make sexual pictures, or fake pictures of real people. Colab bans deepfakes.",
+      "avoids": true,
+      "steps": 20,
+      "cfg": 7.5,
+      "shapes": {
+        "Square": [512, 512],
+        "Wide": [768, 512],
+        "Tall": [512, 768]
+      },
+      "starters": ["A cosy bookshop on a rainy evening, warm light in the windows", "A paper boat sailing across a map, soft watercolour", "A robot gardener watering sunflowers, children's book style"],
+      "files": [
+        {"flag": "-m", "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5", "file": "v1-5-pruned-emaonly.safetensors", "size_gb": 4.3}
+      ],
+      "tested": "cpu",
+      "size_gb": 4.3
+    }
+  ],
   "purposes": {
     "Everyday chat": {
       "system": "You are a helpful, friendly assistant. Answer clearly in plain words, and say when you are unsure.",
@@ -80,60 +537,26 @@
     "Quick answers": {
       "system": "You are a quick assistant. Keep answers short and clear, and say when you are unsure.",
       "starters": ["Summarise a paragraph I paste", "Give me five dinner ideas", "Explain a word with an example"]
+    },
+    "Translation": {
+      "system": "You are a careful translator. Give only the translation, keep the tone and formatting, and leave names unchanged.",
+      "starters": ["Translate into Hindi: Good morning, how are you?", "Translate into English: Je voudrais un café, s'il vous plaît.", "Translate into Spanish: The meeting moved to Friday."]
     }
   },
   "families": [
-    {
-      "match": "coder|codestral|devstral|[-_]code|ornith",
-      "purpose": "Coding",
-      "summary": "Write, fix and explain code."
-    },
-    {
-      "match": "reasoning|thinking|[-_]r1|math",
-      "purpose": "Reasoning",
-      "summary": "Works through maths, logic and hard questions step by step."
-    },
-    {
-      "match": "minicpm5-2b",
-      "purpose": "Reasoning",
-      "summary": "Maths and code problems from a small download."
-    },
-    {
-      "match": "granite",
-      "purpose": "Reasoning",
-      "summary": "Step by step problems and long work documents."
-    },
-    {
-      "match": "",
-      "max": 2300000000.0,
-      "purpose": "Quick answers",
-      "summary": "Small and fast. Good for simple questions, weaker on facts."
-    },
-    {
-      "match": "gemma",
-      "purpose": "Writing",
-      "summary": "Drafts, rewrites and ideas in many languages."
-    },
-    {
-      "match": "lfm",
-      "purpose": "Everyday chat",
-      "summary": "Follows instructions and tidies text. Weaker on facts and code."
-    },
-    {
-      "match": "nemotron",
-      "purpose": "Everyday chat",
-      "summary": "Natural conversation and following instructions."
-    },
-    {
-      "match": "smollm",
-      "purpose": "Everyday chat",
-      "summary": "Light all-round chat in six languages."
-    },
-    {
-      "match": "",
-      "purpose": "Everyday chat",
-      "summary": "An all-rounder for questions, explanations and ideas."
-    }
+    {"match": "hy-?mt|translat", "purpose": "Translation", "summary": "Translates between dozens of languages. Made for translating, not chatting."},
+    {"match": "coder|codestral|devstral|[-_]code|ornith", "purpose": "Coding", "summary": "Write, fix and explain code."},
+    {"match": "reasoning|thinking|[-_]r1|math|mimo", "purpose": "Reasoning", "summary": "Works through maths, logic and hard questions step by step."},
+    {"match": "minicpm5-2b", "purpose": "Reasoning", "summary": "Maths and code problems from a small download."},
+    {"match": "granite", "purpose": "Reasoning", "summary": "Step by step problems and long work documents."},
+    {"match": "", "max": 2300000000.0, "purpose": "Quick answers", "summary": "Small and fast. Good for simple questions, weaker on facts."},
+    {"match": "llama", "purpose": "Everyday chat", "summary": "Popular all-rounder with a steady, simple style."},
+    {"match": "phi", "purpose": "Reasoning", "summary": "Small model that is good at logic and maths for its size."},
+    {"match": "gemma", "purpose": "Writing", "summary": "Drafts, rewrites and ideas in many languages."},
+    {"match": "lfm", "purpose": "Everyday chat", "summary": "Follows instructions and tidies text. Weaker on facts and code."},
+    {"match": "nemotron", "purpose": "Everyday chat", "summary": "Natural conversation and following instructions."},
+    {"match": "smollm", "purpose": "Everyday chat", "summary": "Light all-round chat in six languages."},
+    {"match": "", "purpose": "Everyday chat", "summary": "An all-rounder for questions, explanations and ideas."}
   ],
   "engine_architectures": ["llama", "llama4", "deci", "falcon", "grok", "gpt2", "gptj", "gptneox", "mpt", "baichuan", "starcoder", "refact", "bloom", "stablelm", "qwen", "qwen2", "qwen2moe", "qwen2vl", "sensenova_u1", "qwen3", "flint", "qwen3moe", "clover_moe", "qwen3next", "qwen3vl", "qwen3vlmoe", "qwen35", "qwen35moe", "clef", "clef-omni", "qwen4exp", "phi2", "phi3", "phimoe", "plamo", "plamo2", "plamo3", "codeshell", "orion", "internlm2", "minicpm", "minicpm3", "gemma", "gemma2", "gemma3", "gemma3n", "gemma4", "starcoder2", "mamba", "mamba2", "maple", "jamba", "falcon-h1", "xverse", "command-r", "cohere2", "cohere2moe", "dbrx", "olmo", "olmo2", "olmoe", "muse-glimmer", "muse-spark", "openelm", "arctic", "deepseek", "deepseek2", "deepseek32", "deepseek4", "deepseek41", "xing4_0", "chatglm", "glm4", "glm4moe", "glm-dsa", "bitnet", "jais", "jais2", "nemotron", "nemotron_h", "nemotron_h_moe", "metis16", "exaone", "exaone4", "exaone-moe", "rwkv6", "rwkv6qwen2", "rwkv7", "arwkv7", "granite", "granitemoe", "granitehybrid", "graniteswitch", "granite_swa", "chameleon", "plm", "bailingmoe", "bailingmoe2", "bailingmoe3", "dots1", "dots3note", "arcee", "afmoe", "minicpm5_moe", "laguna", "ernie4_5", "ernie4_5-moe", "hunyuan-moe", "hunyuan-dense", "hunyuan_vl", "hy_v3", "hy_v4", "hy_v4_flash", "smollm3", "gpt-oss", "lfm2", "lfm2moe", "lfm3", "zaya1", "dream", "smallthinker", "llada", "llada-moe", "seed_oss", "grovemoe", "apertus", "minimax-01", "hrm_text", "limite", "minimax-m2", "minimax-m3", "cogvlm", "rnd1", "mistral3", "eagle3", "mistral4", "mistral-large4", "mimo2", "step35", "spark2_5", "maincoder", "maion-coder", "kimi-linear", "kimi-k3", "kimi-k31", "raon1", "glm5-next", "talkie", "mellum", "nanbeige", "k2-horizon", "beam", "ergo", "kolibri1", "ricursive", "inkling2", "inkling2_loop", "domynedge"]
 }

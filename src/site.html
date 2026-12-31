@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Use AI models for free</title>
-<meta name="description" content="Pick an open AI model by what it is good at and chat with it free in your own Google Colab.">
+<meta name="description" content="Pick an open AI model for chat, voice or pictures and run it free in your own Google Colab.">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Gabarito;src:url(fonts/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 main{flex:1 0 auto;position:relative;overflow:clip}
-.hero{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,100%);padding:20px;text-align:center}
+.hero{position:absolute;z-index:2;left:50%;top:min(50%,48vh);transform:translate(-50%,-50%);width:min(640px,100%);padding:16px;text-align:center}
 h1{font-size:clamp(44px,7.2vw,88px);font-weight:800;line-height:.98;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
 .hero p{margin:0 auto 18px;font-size:19px;max-width:34ch;text-wrap:balance}
 .kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -25,7 +25,7 @@ h1{font-size:clamp(44px,7.2vw,88px);font-weight:800;line-height:.98;letter-spaci
 .kinds button::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px light-dark(#1d1640,transparent)}
 .kinds [aria-pressed=true]{border-color:var(--ink)}
 .ball{position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);padding:0;border:0;background:none;border-radius:50%;will-change:transform}
-.ball span{display:grid;place-content:center;width:100%;height:100%;padding:7%;border-radius:50%;background:var(--c);color:var(--dark);
+.ball span{display:grid;place-content:center;width:100%;height:100%;padding:4%;border-radius:50%;background:var(--c);color:var(--dark);
  box-shadow:inset calc(var(--r)*-.13) calc(var(--r)*-.15) 0 rgb(29 22 64/.13);font-weight:600;line-height:1.05;text-align:center;overflow-wrap:anywhere;
  font-size:max(13px,calc(var(--r)*.265));transition:transform .28s cubic-bezier(.3,1.5,.5,1),opacity .25s;animation:in .5s cubic-bezier(.3,1.4,.5,1) backwards}
 @keyframes in{from{transform:scale(0)}}
@@ -74,7 +74,7 @@ ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;heigh
 <body>
 <main>
 <div class="hero"><h1>Use AI models for free</h1>
-<p>Pick one and chat with it in your own Google Colab. Bigger ball, bigger model.</p>
+<p>For chat, voice and pictures, in your own Google Colab. Bigger ball, bigger model.</p>
 <div class="kinds" role="group" aria-label="Show one purpose"></div></div>
 <div class="pop" hidden></div>
 </main>
@@ -87,13 +87,14 @@ ol>li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;heigh
 <script>
 {
 const LIST = __MODELS__, COLAB = __COLAB__, HF = 'https://huggingface.co/';
-const COLOURS = {'Everyday chat': '#ffd23f', 'Coding': '#ff7a59', 'Reasoning': '#6cc4ff', 'Writing': '#ffffff', 'Quick answers': '#5fe0b0', 'Ethical hacking': '#ff9ad5'};
-const LICENCES = {'apache-2.0': 'Apache 2.0', mit: 'MIT', gemma: 'Gemma terms', other: 'Maker\'s own terms'};
+const COLOURS = {'Everyday chat': '#ffd23f', 'Coding': '#ff7a59', 'Reasoning': '#6cc4ff', 'Writing': '#ffffff', 'Quick answers': '#5fe0b0', 'Translation': '#c3f25c', 'Ethical hacking': '#ff9ad5',
+  'Text to speech': '#ffb347', 'Voice cloning': '#d9a6ff', 'Speech to text': '#7fe3f0', 'Image generation': '#ff8fa3'};
+const LICENCES = {'apache-2.0': 'Apache 2.0', mit: 'MIT', gemma: 'Gemma terms', 'llama3.1': 'Llama terms', 'llama3.2': 'Llama terms', 'gpl-3.0': 'GPL 3.0', 'cc-by-4.0': 'CC BY 4.0', openrail: 'OpenRAIL', 'openrail++': 'OpenRAIL++', 'creativeml-openrail-m': 'CreativeML OpenRAIL-M', other: 'Maker\'s own terms'};
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const link = (href, text) => el('a', {href, target: '_blank', rel: 'noopener'}, text);
 const main = $('main'), hero = $('.hero'), pop = $('.pop'), dialog = $('dialog');
-const gb = m => m.size_gb.toFixed(1) + ' GB';
+const gb = m => m.size_gb < .1 ? Math.round(m.size_gb * 1000) + ' MB' : m.size_gb.toFixed(1) + ' GB';
 const big = n => n >= 1e9 ? (n / 1e9).toFixed(1).replace('.0', '') + ' billion' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' million' : Number(n).toLocaleString('en');
 
 const models = [];
@@ -101,10 +102,10 @@ let shown = '', held = null, moving = !matchMedia('(prefers-reduced-motion:reduc
 
 /* The floating balls */
 let W = 0, H = 0, box = {};
-const radius = p => { const t = Math.min(1, Math.sqrt(p / 13.5e9)); return innerWidth <= 700 ? 34 + 26 * t : 34 + 50 * t; };
+const radius = p => { const t = Math.min(1, Math.sqrt(p / 13.5e9)); return innerWidth <= 700 ? 38 + 17 * t : 37 + 33 * t; };
 function measure() {
-  for (const m of models) { m.r = radius(m.params); m.ball.style.setProperty('--r', m.r + 'px'); }
-  const phone = innerWidth <= 700, need = models.reduce((s, m) => s + 3.15 * (m.r + 5) ** 2, 0) / (phone ? .62 : .5);
+  for (const m of models) { m.r = radius(m.params || m.size_gb * 5e8); m.ball.style.setProperty('--r', m.r + 'px'); }
+  const phone = innerWidth <= 700, need = models.reduce((s, m) => s + 3.15 * (m.r + 5) ** 2, 0) / (phone ? .74 : .64);
   W = main.clientWidth;
   const heroArea = hero.offsetHeight * (phone ? W : hero.offsetWidth);
   main.style.minHeight = Math.max(420, (need + heroArea) / W) + 'px';
@@ -159,7 +160,7 @@ function tick(now) {
 function peek(m) {
   held = m;
   pop.replaceChildren(el('b', {}, m.purpose), el('p', {}, m.summary),
-    el('small', {}, big(m.params) + ' parameters, ' + gb(m)), ...(m.scores || []).slice(0, 1).map(s => el('small', {}, `${s.label}: ${s.value} of 100`)));
+    el('small', {}, (m.params ? big(m.params) + ' parameters, ' : '') + gb(m)), ...(m.scores || []).slice(0, 1).map(s => el('small', {}, `${s.label}: ${s.value} of 100`)));
   pop.hidden = false;
   const w = pop.offsetWidth, h = pop.offsetHeight, r = m.r * 1.14 + 10;
   const inside = (v, max) => Math.max(8, Math.min(max - 8, v)), seen = main.getBoundingClientRect(), y0 = Math.max(0, -seen.top), y1 = Math.min(H, innerHeight - seen.top);
@@ -224,23 +225,24 @@ function scoreRows(m) {
 }
 const testNote = m => ({colab: 'Works on Colab', cpu: 'Model works, Colab GPU not tried yet'})[m.tested] || 'Not tested by us';
 function open(m) {
-  const facts = [['Made by', m.base.split('/')[0]], ['Size', big(m.params) + ' parameters'], ['Download', gb(m)],
+  const facts = [['Made by', m.base.split('/')[0]], ...(m.params ? [['Size', big(m.params) + ' parameters']] : []), ['Download', gb(m)],
     ...(m.downloads ? [['Popularity', big(m.downloads) + ' downloads last month']] : []), ['Licence', LICENCES[m.license] || m.license || 'Not stated'], ['Our check', testNote(m)]];
   sheet(m, null, m.name, m.purpose + '. ' + m.summary,
     el('dl', {}, ...facts.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)])),
-    el('h3', {}, 'Scores'), el('div', {className: 'scores'}, ...scoreRows(m)),
+    ...(m.kind ? [] : [el('h3', {}, 'Scores'), el('div', {className: 'scores'}, ...scoreRows(m))]),
     el('button', {type: 'button', className: 'go stick', onclick: () => setup(m)}, 'Set it up'),
     el('p', {className: 'fine', style: 'margin-top:14px;text-align:center'}, link(HF + m.repo, 'See it on Hugging Face')));
 }
 function setup(m) {
   const notes = [];
-  if (m.note) { const li = el('li', {className: 'warn'}, m.note + ' Colab bans password cracking and denial-of-service attacks. '); li.append(link('https://research.google.com/colaboratory/faq.html', 'Read Google\'s rules')); notes.push(li); }
+  if (m.note) { const li = el('li', {className: 'warn'}, m.note + (m.kind ? ' ' : ' Colab bans password cracking and denial-of-service attacks. ')); li.append(link('https://research.google.com/colaboratory/faq.html', 'Read Google\'s rules')); notes.push(li); }
   if (!m.tested) notes.push(el('li', {}, 'We have not tested this model. If it does not start, pick another one.'));
-  notes.push(el('li', {}, 'Free GPUs are not guaranteed. Google can end a session at any time, and the chat goes with it.'),
-    el('li', {}, 'Small models make mistakes. Check anything important.'));
+  notes.push(el('li', {}, 'Free GPUs are not guaranteed. Google can end a session at any time, and ' + (m.kind ? 'what you made' : 'the chat') + ' goes with it.'),
+    ...(m.kind && m.kind !== 'listen' ? [] : [el('li', {}, 'Small models make mistakes. Check anything important.')]));
   const steps = [el('li', {}, 'Open the notebook and sign in with your Google account.')];
   const run = el('li', {}); run.append('Click ', el('b', {}, 'Run all'), ' at the top. If Colab warns that Google did not write the notebook, choose ', el('b', {}, 'Run anyway'), '.');
-  const wait = el('li', {}); wait.append(`Keep the tab open while ${gb(m)} downloads. The chat then appears on that page. To skip the download next time, tick `, el('b', {}, 'KEEP_IN_DRIVE'), ' before you click Run all.');
+  const wait = el('li', {}); wait.append(`Keep the tab open while ${gb(m)} downloads. ${m.kind ? 'A window' : 'The chat'} then appears on that page.`);
+  if (m.size_gb >= .1) wait.append(' To skip the download next time, tick ', el('b', {}, 'KEEP_IN_DRIVE'), ' before you click Run all.');
   steps.push(run, wait);
   const go = link(COLAB + m.id + '.ipynb', 'Open Colab');
   go.className = 'go';

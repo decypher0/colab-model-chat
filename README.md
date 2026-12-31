@@ -1,6 +1,6 @@
 # Colab Model Chat
 
-A website that lists open AI models by purpose. Each model opens as a notebook in the visitor's own Google Colab, runs on the free GPU, and shows a chat window inside the notebook.
+A website that lists open AI models by purpose: chat, coding, translation, text to speech, voice cloning, speech to text and image generation. Each model opens as a notebook in the visitor's own Google Colab, runs on the free GPU, and shows its window inside the notebook.
 
 ## Try a notebook
 
@@ -27,6 +27,16 @@ Tick `KEEP_IN_DRIVE` before clicking Run all, then click Project in the chat and
 - The project is only read as text. Its code is never run, and nothing is unpacked onto the disk.
 - Secrets such as `.env` files and keys, folders such as `node_modules` and `.git`, links, and paths that point outside the project are left out of every copy, and the chat lists them. Secrets written inside ordinary code files are not detected.
 - These models read about 8,000 tokens of files at a time, so small, specific requests work best.
+
+## Voice and image models
+
+These are chosen by hand in the `studio` list in `models.json`. Each has a `kind`: `speak`, `clone`, `listen` or `draw`.
+
+- Voice models run on [audio.cpp](https://github.com/0xShug0/audio.cpp), image models on [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp). Both are pinned to one release and checked against a checksum. Nothing is installed into Colab. If the first voice engine can't start, the notebook tries an older release.
+- Results stay in the Colab session. Run all brings them back while the session lives, but they are gone when it ends, so download what matters.
+- Long text is spoken in parts and joined. Long recordings are cut at quiet moments.
+- Voice cloning asks the visitor to confirm that they may use the voice. Colab bans deepfakes.
+- Every voice and image model was run on a computer without a GPU. None has been run on a real Colab GPU yet, which is what `"tested": "cpu"` means.
 
 ## If the chat stops responding
 
@@ -58,8 +68,9 @@ If you change the llama.cpp release in `src/runtime.py`, update `engine_architec
 ## Files
 
 - `models.json`: the list of models and their settings
-- `src/runtime.py`: what the notebook runs
-- `src/chat.html`: the chat window
+- `src/common.py`: downloads, Google Drive and starting an engine, used by every notebook
+- `src/runtime.py`, `src/chat.html`: the chat
+- `src/studio.py`, `src/studio.html`: the voice and image window
 - `src/site.html`, `src/fonts/`: the website
 - `refresh.mjs`, `catalogue.json`: the daily model list
 - `notebooks/` and `docs/`: built files, do not edit by hand
