@@ -6,7 +6,7 @@
    "scores": []
   },
   "coding-qwen2.5-coder-7b": {
-   "downloads": 130813,
+   "downloads": 131315,
    "scores": []
   },
   "writing-gemma-4-e4b": {
@@ -39,7 +39,7 @@
    ]
   },
   "kokoro-82m": {
-   "downloads": 14026860
+   "downloads": 13982752
   },
   "supertonic-3": {
    "downloads": 226719
@@ -78,10 +78,10 @@
    "downloads": 649423
   },
   "stable-diffusion-xl": {
-   "downloads": 5098068
+   "downloads": 5101158
   },
   "stable-diffusion-1.5": {
-   "downloads": 1413074
+   "downloads": 1413315
   }
  },
  "models": [
@@ -489,7 +489,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 3397103616,
-   "downloads": 585265,
+   "downloads": 587846,
    "license": "other",
    "thinking": false,
    "size_gb": 2.1,
@@ -644,7 +644,7 @@
    "summary": "Popular all-rounder with a steady, simple style.",
    "maker": "meta-llama",
    "params": 8030261312,
-   "downloads": 334530,
+   "downloads": 344839,
    "license": "llama3.1",
    "thinking": false,
    "size_gb": 4.9,
@@ -784,7 +784,7 @@
    "summary": "Works through maths, logic and hard questions step by step.",
    "maker": "deepseek-ai",
    "params": 1777088000,
-   "downloads": 243628,
+   "downloads": 239872,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 1.1,
@@ -816,22 +816,6 @@
    ]
   },
   {
-   "id": "deepseek-r1-distill-qwen-7b",
-   "repo": "unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF",
-   "file": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
-   "base": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
-   "name": "DeepSeek R1 Distill Qwen 7B",
-   "purpose": "Reasoning",
-   "summary": "Works through maths, logic and hard questions step by step.",
-   "maker": "deepseek-ai",
-   "params": 7615616512,
-   "downloads": 213494,
-   "license": "apache-2.0",
-   "thinking": false,
-   "size_gb": 4.7,
-   "scores": []
-  },
-  {
    "id": "gemma-3-12b",
    "repo": "unsloth/gemma-3-12b-it-GGUF",
    "file": "gemma-3-12b-it-Q4_K_M.gguf",
@@ -855,6 +839,22 @@
      "community": true
     }
    ]
+  },
+  {
+   "id": "deepseek-r1-distill-qwen-7b",
+   "repo": "unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF",
+   "file": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+   "base": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+   "name": "DeepSeek R1 Distill Qwen 7B",
+   "purpose": "Reasoning",
+   "summary": "Works through maths, logic and hard questions step by step.",
+   "maker": "deepseek-ai",
+   "params": 7615616512,
+   "downloads": 212169,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 4.7,
+   "scores": []
   },
   {
    "id": "nemotron-3.5-bolt-e4b",
@@ -882,7 +882,7 @@
    "summary": "Popular all-rounder with a steady, simple style.",
    "maker": "meta-llama",
    "params": 3212749888,
-   "downloads": 203739,
+   "downloads": 205597,
    "license": "llama3.2",
    "thinking": false,
    "size_gb": 2,
@@ -923,7 +923,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "meta-llama",
    "params": 1235814432,
-   "downloads": 168798,
+   "downloads": 162510,
    "license": "llama3.2",
    "thinking": false,
    "size_gb": 0.8,
@@ -996,7 +996,7 @@
    "summary": "Works through maths, logic and hard questions step by step.",
    "maker": "deepseek-ai",
    "params": 8030261312,
-   "downloads": 105971,
+   "downloads": 105843,
    "license": "llama3.1",
    "thinking": false,
    "size_gb": 4.9,
@@ -1012,7 +1012,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "mistralai",
    "params": 12247782400,
-   "downloads": 104847,
+   "downloads": 105712,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 7.5,
@@ -1085,7 +1085,7 @@
    "summary": "Small model that is good at logic and maths for its size.",
    "maker": "microsoft",
    "params": 3821079648,
-   "downloads": 69480,
+   "downloads": 66924,
    "license": "mit",
    "thinking": false,
    "size_gb": 2.4,
