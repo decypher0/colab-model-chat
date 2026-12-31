@@ -37,6 +37,51 @@
      "community": true
     }
    ]
+  },
+  "kokoro-82m": {
+   "downloads": 14026860
+  },
+  "supertonic-3": {
+   "downloads": 226719
+  },
+  "qwen3-tts-custom-voice": {
+   "downloads": 1431780
+  },
+  "qwen3-tts-voice-design": {
+   "downloads": 927637
+  },
+  "qwen3-tts-voice-clone": {
+   "downloads": 4846347
+  },
+  "voxcpm2": {
+   "downloads": 1555476
+  },
+  "chatterbox-multilingual": {
+   "downloads": 4716645
+  },
+  "telegram-tinyasr": {
+   "downloads": 0
+  },
+  "qwen3-asr": {
+   "downloads": 1606822
+  },
+  "cohere-transcribe-2": {
+   "downloads": 79975
+  },
+  "parakeet-tdt-0.6b-v3": {
+   "downloads": 341439
+  },
+  "z-image-turbo": {
+   "downloads": 899338
+  },
+  "flux.2-klein-4b": {
+   "downloads": 649423
+  },
+  "stable-diffusion-xl": {
+   "downloads": 5098068
+  },
+  "stable-diffusion-1.5": {
+   "downloads": 1413074
   }
  },
  "models": [
@@ -321,6 +366,79 @@
    ]
   },
   {
+   "id": "qwen3-8b",
+   "repo": "Qwen/Qwen3-8B-GGUF",
+   "file": "Qwen3-8B-Q4_K_M.gguf",
+   "base": "Qwen/Qwen3-8B",
+   "name": "Qwen3 8B",
+   "purpose": "Everyday chat",
+   "summary": "An all-rounder for questions, explanations and ideas.",
+   "maker": "Qwen",
+   "params": 8190735360,
+   "downloads": 1499850,
+   "license": "apache-2.0",
+   "thinking": true,
+   "size_gb": 5,
+   "scores": []
+  },
+  {
+   "id": "hy-mt2-7b",
+   "repo": "tencent/Hy-MT2-7B-GGUF",
+   "file": "Hy-MT2-7B-Q4_K_M.gguf",
+   "base": "tencent/Hy-MT2-7B",
+   "name": "Hy MT2 7B",
+   "purpose": "Translation",
+   "summary": "Translates between dozens of languages. Made for translating, not chatting.",
+   "maker": "tencent",
+   "params": 7504568320,
+   "downloads": 1444727,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 4.6,
+   "scores": []
+  },
+  {
+   "id": "qwen3-1.7b",
+   "repo": "unsloth/Qwen3-1.7B-GGUF",
+   "file": "Qwen3-1.7B-Q4_K_M.gguf",
+   "base": "Qwen/Qwen3-1.7B",
+   "name": "Qwen3 1.7B",
+   "purpose": "Quick answers",
+   "summary": "Small and fast. Good for simple questions, weaker on facts.",
+   "maker": "Qwen",
+   "params": 1720574976,
+   "downloads": 956360,
+   "license": "apache-2.0",
+   "thinking": true,
+   "size_gb": 1.1,
+   "scores": []
+  },
+  {
+   "id": "phi-4-mini",
+   "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+   "file": "Phi-4-mini-instruct-Q4_K_M.gguf",
+   "base": "microsoft/Phi-4-mini-instruct",
+   "name": "Phi 4 mini",
+   "purpose": "Reasoning",
+   "summary": "Small model that is good at logic and maths for its size.",
+   "maker": "microsoft",
+   "params": 3836021856,
+   "downloads": 762557,
+   "license": "mit",
+   "thinking": false,
+   "size_gb": 2.5,
+   "scores": [
+    {
+     "label": "General knowledge",
+     "test": "MMLU-Pro",
+     "value": 53,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/b2/6e/b26e73bc-2a30-4fa4-8223-148df3d82658.json",
+     "community": true
+    }
+   ]
+  },
+  {
    "id": "minicpm5-2b",
    "repo": "openbmb/MiniCPM5-2B-GGUF",
    "file": "MiniCPM5-2B-Q4_K_M.gguf",
@@ -362,6 +480,22 @@
    ]
   },
   {
+   "id": "qwen2.5-3b",
+   "repo": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+   "file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+   "base": "Qwen/Qwen2.5-3B-Instruct",
+   "name": "Qwen2.5 3B",
+   "purpose": "Everyday chat",
+   "summary": "An all-rounder for questions, explanations and ideas.",
+   "maker": "Qwen",
+   "params": 3397103616,
+   "downloads": 585265,
+   "license": "other",
+   "thinking": false,
+   "size_gb": 2.1,
+   "scores": []
+  },
+  {
    "id": "lfm3-1.7b",
    "repo": "LiquidAI/LFM3-1.7B-GGUF",
    "file": "LFM3-1.7B-Q4_K_M.gguf",
@@ -393,6 +527,38 @@
      "community": false
     }
    ]
+  },
+  {
+   "id": "hy-mt3-7b",
+   "repo": "tencent/Hy-MT3-7B-GGUF",
+   "file": "Hy-MT3-7B-Q4_K_M.gguf",
+   "base": "tencent/Hy-MT3-7B",
+   "name": "Hy MT3 7B",
+   "purpose": "Translation",
+   "summary": "Translates between dozens of languages. Made for translating, not chatting.",
+   "maker": "tencent",
+   "params": 7504568320,
+   "downloads": 465612,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 5.1,
+   "scores": []
+  },
+  {
+   "id": "hy-mt2-1.8b",
+   "repo": "tencent/Hy-MT2-1.8B-GGUF",
+   "file": "Hy-MT2-1.8B-Q4_K_M.gguf",
+   "base": "tencent/Hy-MT2-1.8B",
+   "name": "Hy MT2 1.8B",
+   "purpose": "Translation",
+   "summary": "Translates between dozens of languages. Made for translating, not chatting.",
+   "maker": "tencent",
+   "params": 1791080448,
+   "downloads": 428064,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 1.1,
+   "scores": []
   },
   {
    "id": "lfm2.5-2.6b",
@@ -469,6 +635,39 @@
    ]
   },
   {
+   "id": "llama-3.1-8b",
+   "repo": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+   "file": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+   "base": "meta-llama/Llama-3.1-8B-Instruct",
+   "name": "Llama 3.1 8B",
+   "purpose": "Everyday chat",
+   "summary": "Popular all-rounder with a steady, simple style.",
+   "maker": "meta-llama",
+   "params": 8030261312,
+   "downloads": 334530,
+   "license": "llama3.1",
+   "thinking": false,
+   "size_gb": 4.9,
+   "scores": [
+    {
+     "label": "Hard science",
+     "test": "GPQA Diamond",
+     "value": 30,
+     "by": "Model Card",
+     "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+     "community": true
+    },
+    {
+     "label": "School maths",
+     "test": "GSM8K",
+     "value": 85,
+     "by": "Model Card",
+     "url": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+     "community": true
+    }
+   ]
+  },
+  {
    "id": "lfm2.5-1.2b-thinking",
    "repo": "LiquidAI/LFM2.5-1.2B-Thinking-GGUF",
    "file": "LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
@@ -508,6 +707,22 @@
      "community": false
     }
    ]
+  },
+  {
+   "id": "hy-mt3-1.8b",
+   "repo": "tencent/Hy-MT3-1.8B-GGUF",
+   "file": "Hy-MT3-1.8B-Q4_K_M.gguf",
+   "base": "tencent/Hy-MT3-1.8B",
+   "name": "Hy MT3 1.8B",
+   "purpose": "Translation",
+   "summary": "Translates between dozens of languages. Made for translating, not chatting.",
+   "maker": "tencent",
+   "params": 1791080448,
+   "downloads": 301839,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 1.3,
+   "scores": []
   },
   {
    "id": "lfm2.5-1.2b",
@@ -560,6 +775,88 @@
    ]
   },
   {
+   "id": "deepseek-r1-distill-qwen-1.5b",
+   "repo": "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+   "file": "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf",
+   "base": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+   "name": "DeepSeek R1 Distill Qwen 1.5B",
+   "purpose": "Reasoning",
+   "summary": "Works through maths, logic and hard questions step by step.",
+   "maker": "deepseek-ai",
+   "params": 1777088000,
+   "downloads": 243628,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 1.1,
+   "scores": []
+  },
+  {
+   "id": "gemma-3-4b",
+   "repo": "unsloth/gemma-3-4b-it-GGUF",
+   "file": "gemma-3-4b-it-Q4_K_M.gguf",
+   "base": "google/gemma-3-4b-it",
+   "name": "Gemma 3 4B",
+   "purpose": "Writing",
+   "summary": "Drafts, rewrites and ideas in many languages.",
+   "maker": "google",
+   "params": 3880263168,
+   "downloads": 223150,
+   "license": "gemma",
+   "thinking": false,
+   "size_gb": 2.5,
+   "scores": [
+    {
+     "label": "Hard science",
+     "test": "GPQA Diamond",
+     "value": 37,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/71/37/7137a16e-89a7-4188-bb8c-7571b42cfe53.json",
+     "community": true
+    }
+   ]
+  },
+  {
+   "id": "deepseek-r1-distill-qwen-7b",
+   "repo": "unsloth/DeepSeek-R1-Distill-Qwen-7B-GGUF",
+   "file": "DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+   "base": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+   "name": "DeepSeek R1 Distill Qwen 7B",
+   "purpose": "Reasoning",
+   "summary": "Works through maths, logic and hard questions step by step.",
+   "maker": "deepseek-ai",
+   "params": 7615616512,
+   "downloads": 213494,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 4.7,
+   "scores": []
+  },
+  {
+   "id": "gemma-3-12b",
+   "repo": "unsloth/gemma-3-12b-it-GGUF",
+   "file": "gemma-3-12b-it-Q4_K_M.gguf",
+   "base": "google/gemma-3-12b-it",
+   "name": "Gemma 3 12B",
+   "purpose": "Writing",
+   "summary": "Drafts, rewrites and ideas in many languages.",
+   "maker": "google",
+   "params": 11766034176,
+   "downloads": 212396,
+   "license": "gemma",
+   "thinking": false,
+   "size_gb": 7.3,
+   "scores": [
+    {
+     "label": "Hard science",
+     "test": "GPQA Diamond",
+     "value": 34,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/34/c3/34c3c055-42ae-4e43-afbe-1b9eb7234c76.json",
+     "community": true
+    }
+   ]
+  },
+  {
    "id": "nemotron-3.5-bolt-e4b",
    "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
    "file": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
@@ -573,6 +870,88 @@
    "license": "other",
    "thinking": true,
    "size_gb": 6.2,
+   "scores": []
+  },
+  {
+   "id": "llama-3.2-3b",
+   "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+   "file": "Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+   "base": "meta-llama/Llama-3.2-3B-Instruct",
+   "name": "Llama 3.2 3B",
+   "purpose": "Everyday chat",
+   "summary": "Popular all-rounder with a steady, simple style.",
+   "maker": "meta-llama",
+   "params": 3212749888,
+   "downloads": 203739,
+   "license": "llama3.2",
+   "thinking": false,
+   "size_gb": 2,
+   "scores": []
+  },
+  {
+   "id": "lfm2.5-8b-a1b",
+   "repo": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+   "file": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+   "base": "LiquidAI/LFM2.5-8B-A1B",
+   "name": "LFM2.5 8B A1B",
+   "purpose": "Everyday chat",
+   "summary": "Follows instructions and tidies text. Weaker on facts and code.",
+   "maker": "LiquidAI",
+   "params": 8467856832,
+   "downloads": 186186,
+   "license": "other",
+   "thinking": false,
+   "size_gb": 5.2,
+   "scores": [
+    {
+     "label": "Contest maths",
+     "test": "AIME 2026",
+     "value": 50,
+     "by": "Model Card",
+     "url": "https://huggingface.co/LiquidAI/LFM2.5-8B-A1B",
+     "community": false
+    }
+   ]
+  },
+  {
+   "id": "llama-3.2-1b",
+   "repo": "bartowski/Llama-3.2-1B-Instruct-GGUF",
+   "file": "Llama-3.2-1B-Instruct-Q4_K_M.gguf",
+   "base": "meta-llama/Llama-3.2-1B-Instruct",
+   "name": "Llama 3.2 1B",
+   "purpose": "Quick answers",
+   "summary": "Small and fast. Good for simple questions, weaker on facts.",
+   "maker": "meta-llama",
+   "params": 1235814432,
+   "downloads": 168798,
+   "license": "llama3.2",
+   "thinking": false,
+   "size_gb": 0.8,
+   "scores": [
+    {
+     "label": "Hard science",
+     "test": "GPQA Diamond",
+     "value": 19,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/aa/ad/aaad0db3-7c5b-4834-a1a2-d96624bdd003.json",
+     "community": true
+    }
+   ]
+  },
+  {
+   "id": "deepseek-r1-0528-qwen3-8b",
+   "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
+   "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
+   "base": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+   "name": "DeepSeek R1 0528 Qwen3 8B",
+   "purpose": "Reasoning",
+   "summary": "Works through maths, logic and hard questions step by step.",
+   "maker": "deepseek-ai",
+   "params": 8190735360,
+   "downloads": 160400,
+   "license": "mit",
+   "thinking": false,
+   "size_gb": 5,
    "scores": []
   },
   {
@@ -608,6 +987,47 @@
    "scores": []
   },
   {
+   "id": "deepseek-r1-distill-llama-8b",
+   "repo": "unsloth/DeepSeek-R1-Distill-Llama-8B-GGUF",
+   "file": "DeepSeek-R1-Distill-Llama-8B-Q4_K_M.gguf",
+   "base": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+   "name": "DeepSeek R1 Distill Llama 8B",
+   "purpose": "Reasoning",
+   "summary": "Works through maths, logic and hard questions step by step.",
+   "maker": "deepseek-ai",
+   "params": 8030261312,
+   "downloads": 105971,
+   "license": "llama3.1",
+   "thinking": false,
+   "size_gb": 4.9,
+   "scores": []
+  },
+  {
+   "id": "mistral-nemo",
+   "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+   "file": "Mistral-Nemo-Instruct-2407-Q4_K_M.gguf",
+   "base": "mistralai/Mistral-Nemo-Instruct-2407",
+   "name": "Mistral Nemo",
+   "purpose": "Everyday chat",
+   "summary": "An all-rounder for questions, explanations and ideas.",
+   "maker": "mistralai",
+   "params": 12247782400,
+   "downloads": 104847,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 7.5,
+   "scores": [
+    {
+     "label": "General knowledge",
+     "test": "MMLU-Pro",
+     "value": 45,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/0d/72/0d7207b9-dd9a-4a3e-bb04-0f5a94e886dc.json",
+     "community": true
+    }
+   ]
+  },
+  {
    "id": "nemotron-3.5-bolt-e2b",
    "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
    "file": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
@@ -621,6 +1041,22 @@
    "license": "other",
    "thinking": true,
    "size_gb": 4.1,
+   "scores": []
+  },
+  {
+   "id": "nemotron-3-nano-4b",
+   "repo": "unsloth/NVIDIA-Nemotron-3-Nano-4B-GGUF",
+   "file": "NVIDIA-Nemotron-3-Nano-4B-Q4_K_M.gguf",
+   "base": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+   "name": "Nemotron 3 Nano 4B",
+   "purpose": "Everyday chat",
+   "summary": "Natural conversation and following instructions.",
+   "maker": "nvidia",
+   "params": 3973556832,
+   "downloads": 94788,
+   "license": "other",
+   "thinking": true,
+   "size_gb": 2.9,
    "scores": []
   },
   {
@@ -638,6 +1074,112 @@
    "thinking": false,
    "size_gb": 8.2,
    "scores": []
+  },
+  {
+   "id": "phi-3.5-mini",
+   "repo": "bartowski/Phi-3.5-mini-instruct-GGUF",
+   "file": "Phi-3.5-mini-instruct-Q4_K_M.gguf",
+   "base": "microsoft/Phi-3.5-mini-instruct",
+   "name": "Phi 3.5 mini",
+   "purpose": "Reasoning",
+   "summary": "Small model that is good at logic and maths for its size.",
+   "maker": "microsoft",
+   "params": 3821079648,
+   "downloads": 69480,
+   "license": "mit",
+   "thinking": false,
+   "size_gb": 2.4,
+   "scores": [
+    {
+     "label": "General knowledge",
+     "test": "MMLU-Pro",
+     "value": 48,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/03/b7/03b77a5a-1723-4cab-9d50-1a634bf8b06a.json",
+     "community": true
+    },
+    {
+     "label": "School maths",
+     "test": "GSM8K",
+     "value": 86,
+     "by": "Phi-3 Technical Report",
+     "url": "https://hf.co/papers/2404.14219",
+     "community": true
+    }
+   ]
+  },
+  {
+   "id": "gemma-3n-e2b",
+   "repo": "unsloth/gemma-3n-E2B-it-GGUF",
+   "file": "gemma-3n-E2B-it-Q4_K_M.gguf",
+   "base": "google/gemma-3n-E2B-it",
+   "name": "Gemma 3n E2B",
+   "purpose": "Writing",
+   "summary": "Drafts, rewrites and ideas in many languages.",
+   "maker": "google",
+   "params": 4455632480,
+   "downloads": 58721,
+   "license": "gemma",
+   "thinking": false,
+   "size_gb": 3,
+   "scores": []
+  },
+  {
+   "id": "gemma-3n-e4b",
+   "repo": "unsloth/gemma-3n-E4B-it-GGUF",
+   "file": "gemma-3n-E4B-it-Q4_K_M.gguf",
+   "base": "google/gemma-3n-E4B-it",
+   "name": "Gemma 3n E4B",
+   "purpose": "Writing",
+   "summary": "Drafts, rewrites and ideas in many languages.",
+   "maker": "google",
+   "params": 6866172400,
+   "downloads": 51509,
+   "license": "gemma",
+   "thinking": false,
+   "size_gb": 4.5,
+   "scores": []
+  },
+  {
+   "id": "minicpm5-1b",
+   "repo": "openbmb/MiniCPM5-1B-GGUF",
+   "file": "MiniCPM5-1B-Q4_K_M.gguf",
+   "base": "openbmb/MiniCPM5-1B",
+   "name": "MiniCPM5 1B",
+   "purpose": "Quick answers",
+   "summary": "Small and fast. Good for simple questions, weaker on facts.",
+   "maker": "openbmb",
+   "params": 1080632832,
+   "downloads": 42138,
+   "license": "apache-2.0",
+   "thinking": true,
+   "size_gb": 0.7,
+   "scores": [
+    {
+     "label": "General knowledge",
+     "test": "MMLU-Pro",
+     "value": 49,
+     "by": "Model Card",
+     "url": "https://huggingface.co/openbmb/MiniCPM5-1B",
+     "community": true
+    },
+    {
+     "label": "Hard science",
+     "test": "GPQA Diamond",
+     "value": 26,
+     "by": "Model Card",
+     "url": "https://huggingface.co/openbmb/MiniCPM5-1B",
+     "community": true
+    },
+    {
+     "label": "Contest maths",
+     "test": "AIME 2026",
+     "value": 40,
+     "by": "Model Card",
+     "url": "https://huggingface.co/openbmb/MiniCPM5-1B",
+     "community": true
+    }
+   ]
   }
  ]
 }
