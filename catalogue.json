@@ -1,16 +1,16 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "own": {
   "ethical-hacking-qwen3-8b": {
-   "downloads": 147192,
+   "downloads": 148183,
    "scores": []
   },
   "coding-qwen2.5-coder-7b": {
-   "downloads": 130927,
+   "downloads": 133528,
    "scores": []
   },
   "writing-gemma-4-e4b": {
-   "downloads": 1465284,
+   "downloads": 1485674,
    "scores": [
     {
      "label": "General knowledge",
@@ -42,46 +42,46 @@
    "downloads": 13862904
   },
   "supertonic-3": {
-   "downloads": 238636
+   "downloads": 245203
   },
   "qwen3-tts-custom-voice": {
-   "downloads": 1436766
+   "downloads": 1422203
   },
   "qwen3-tts-voice-design": {
-   "downloads": 948724
+   "downloads": 958631
   },
   "qwen3-tts-voice-clone": {
-   "downloads": 4900374
+   "downloads": 4885252
   },
   "voxcpm2": {
-   "downloads": 1576681
+   "downloads": 1587760
   },
   "chatterbox-multilingual": {
-   "downloads": 4737966
+   "downloads": 4691334
   },
   "telegram-tinyasr": {
-   "downloads": 0
+   "downloads": 284439
   },
   "qwen3-asr": {
-   "downloads": 1583617
+   "downloads": 1553071
   },
   "cohere-transcribe-2": {
-   "downloads": 83627
+   "downloads": 85732
   },
   "parakeet-tdt-0.6b-v3": {
-   "downloads": 327866
+   "downloads": 312171
   },
   "z-image-turbo": {
-   "downloads": 910979
+   "downloads": 916994
   },
   "flux.2-klein-4b": {
-   "downloads": 666392
+   "downloads": 673302
   },
   "stable-diffusion-xl": {
-   "downloads": 5092021
+   "downloads": 5108979
   },
   "stable-diffusion-1.5": {
-   "downloads": 1402562
+   "downloads": 1405001
   }
  },
  "models": [
@@ -95,7 +95,7 @@
    "summary": "Write, fix and explain code.",
    "maker": "ornith-ai",
    "params": 9197093888,
-   "downloads": 5938261,
+   "downloads": 5784759,
    "license": "mit",
    "thinking": true,
    "size_gb": 5.8,
@@ -128,7 +128,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 8953803264,
-   "downloads": 4873639,
+   "downloads": 4927731,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 5.7,
@@ -169,7 +169,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 4205751296,
-   "downloads": 3065845,
+   "downloads": 3114236,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 2.7,
@@ -202,7 +202,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 4022468096,
-   "downloads": 3065813,
+   "downloads": 3077875,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 2.5,
@@ -235,7 +235,7 @@
    "summary": "Drafts, rewrites and ideas in many languages.",
    "maker": "google",
    "params": 11907350576,
-   "downloads": 2571384,
+   "downloads": 2554518,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 7.1,
@@ -276,7 +276,7 @@
    "summary": "Write, fix and explain code.",
    "maker": "ornith-ai",
    "params": 8953803264,
-   "downloads": 2282863,
+   "downloads": 2196516,
    "license": "mit",
    "thinking": true,
    "size_gb": 5.6,
@@ -301,7 +301,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "Qwen",
    "params": 1881825088,
-   "downloads": 1763166,
+   "downloads": 1773006,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 1.3,
@@ -334,7 +334,7 @@
    "summary": "Drafts, rewrites and ideas in many languages.",
    "maker": "google",
    "params": 4647450147,
-   "downloads": 1675556,
+   "downloads": 1692623,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 3.1,
@@ -375,7 +375,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 8190735360,
-   "downloads": 1532390,
+   "downloads": 1526732,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 5,
@@ -391,7 +391,7 @@
    "summary": "Translates between dozens of languages. Made for translating, not chatting.",
    "maker": "tencent",
    "params": 7504568320,
-   "downloads": 1443042,
+   "downloads": 1434852,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 4.6,
@@ -407,7 +407,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "Qwen",
    "params": 1720574976,
-   "downloads": 987700,
+   "downloads": 1009643,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 1.1,
@@ -448,7 +448,7 @@
    "summary": "Maths and code problems from a small download.",
    "maker": "openbmb",
    "params": 2516756480,
-   "downloads": 698929,
+   "downloads": 691440,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 1.6,
@@ -489,7 +489,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "Qwen",
    "params": 3397103616,
-   "downloads": 580334,
+   "downloads": 584004,
    "license": "other",
    "thinking": false,
    "size_gb": 2.1,
@@ -505,7 +505,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "LiquidAI",
    "params": 1728801600,
-   "downloads": 527251,
+   "downloads": 526267,
    "license": "other",
    "thinking": true,
    "size_gb": 1.1,
@@ -538,7 +538,7 @@
    "summary": "Translates between dozens of languages. Made for translating, not chatting.",
    "maker": "tencent",
    "params": 7504568320,
-   "downloads": 482151,
+   "downloads": 485183,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 5.1,
@@ -554,7 +554,7 @@
    "summary": "Follows instructions and tidies text. Weaker on facts and code.",
    "maker": "LiquidAI",
    "params": 2697198592,
-   "downloads": 427895,
+   "downloads": 433943,
    "license": "other",
    "thinking": false,
    "size_gb": 1.7,
@@ -570,7 +570,7 @@
    "summary": "Translates between dozens of languages. Made for translating, not chatting.",
    "maker": "tencent",
    "params": 1791080448,
-   "downloads": 422452,
+   "downloads": 415518,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 1.1,
@@ -586,7 +586,7 @@
    "summary": "Step by step problems and long work documents.",
    "maker": "ibm-granite",
    "params": 8791592960,
-   "downloads": 386863,
+   "downloads": 381555,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 5.3,
@@ -619,7 +619,7 @@
    "summary": "Step by step problems and long work documents.",
    "maker": "ibm-granite",
    "params": 3659737600,
-   "downloads": 379780,
+   "downloads": 375151,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 2.2,
@@ -644,7 +644,7 @@
    "summary": "Popular all-rounder with a steady, simple style.",
    "maker": "meta-llama",
    "params": 8030261312,
-   "downloads": 342376,
+   "downloads": 344884,
    "license": "llama3.1",
    "thinking": false,
    "size_gb": 4.9,
@@ -677,7 +677,7 @@
    "summary": "Works through maths, logic and hard questions step by step.",
    "maker": "LiquidAI",
    "params": 1170340608,
-   "downloads": 317315,
+   "downloads": 323037,
    "license": "other",
    "thinking": false,
    "size_gb": 0.7,
@@ -718,7 +718,7 @@
    "summary": "Translates between dozens of languages. Made for translating, not chatting.",
    "maker": "tencent",
    "params": 1791080448,
-   "downloads": 310487,
+   "downloads": 310772,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 1.3,
@@ -734,7 +734,7 @@
    "summary": "Light all-round chat in six languages.",
    "maker": "HuggingFaceTB",
    "params": 3075098624,
-   "downloads": 303743,
+   "downloads": 308770,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 1.9,
@@ -759,7 +759,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "LiquidAI",
    "params": 1170340608,
-   "downloads": 300671,
+   "downloads": 303023,
    "license": "other",
    "thinking": false,
    "size_gb": 0.7,
@@ -866,26 +866,10 @@
    "summary": "Popular all-rounder with a steady, simple style.",
    "maker": "meta-llama",
    "params": 3212749888,
-   "downloads": 205497,
+   "downloads": 207494,
    "license": "llama3.2",
    "thinking": false,
    "size_gb": 2,
-   "scores": []
-  },
-  {
-   "id": "nemotron-3.5-bolt-e4b",
-   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
-   "file": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
-   "base": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
-   "name": "Nemotron 3.5 Bolt E4B",
-   "purpose": "Everyday chat",
-   "summary": "Natural conversation and following instructions.",
-   "maker": "nvidia",
-   "params": 7518069290,
-   "downloads": 204545,
-   "license": "other",
-   "thinking": true,
-   "size_gb": 6.2,
    "scores": []
   },
   {
@@ -898,7 +882,7 @@
    "summary": "Follows instructions and tidies text. Weaker on facts and code.",
    "maker": "LiquidAI",
    "params": 8467856832,
-   "downloads": 200716,
+   "downloads": 207021,
    "license": "other",
    "thinking": false,
    "size_gb": 5.2,
@@ -914,6 +898,22 @@
    ]
   },
   {
+   "id": "nemotron-3.5-bolt-e4b",
+   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
+   "file": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
+   "base": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+   "name": "Nemotron 3.5 Bolt E4B",
+   "purpose": "Everyday chat",
+   "summary": "Natural conversation and following instructions.",
+   "maker": "nvidia",
+   "params": 7518069290,
+   "downloads": 202172,
+   "license": "other",
+   "thinking": true,
+   "size_gb": 6.2,
+   "scores": []
+  },
+  {
    "id": "deepseek-r1-0528-qwen3-8b",
    "repo": "unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF",
    "file": "DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf",
@@ -923,7 +923,7 @@
    "summary": "Works through maths, logic and hard questions step by step.",
    "maker": "deepseek-ai",
    "params": 8190735360,
-   "downloads": 165229,
+   "downloads": 167075,
    "license": "mit",
    "thinking": false,
    "size_gb": 5,
@@ -939,7 +939,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "meta-llama",
    "params": 1235814432,
-   "downloads": 159812,
+   "downloads": 160719,
    "license": "llama3.2",
    "thinking": false,
    "size_gb": 0.8,
@@ -964,7 +964,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "mistralai",
    "params": 8489553920,
-   "downloads": 135982,
+   "downloads": 137078,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 5.2,
@@ -980,11 +980,36 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "mistralai",
    "params": 3429006336,
-   "downloads": 122069,
+   "downloads": 122649,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 2.1,
    "scores": []
+  },
+  {
+   "id": "mistral-nemo",
+   "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+   "file": "Mistral-Nemo-Instruct-2407-Q4_K_M.gguf",
+   "base": "mistralai/Mistral-Nemo-Instruct-2407",
+   "name": "Mistral Nemo",
+   "purpose": "Everyday chat",
+   "summary": "An all-rounder for questions, explanations and ideas.",
+   "maker": "mistralai",
+   "params": 12247782400,
+   "downloads": 109145,
+   "license": "apache-2.0",
+   "thinking": false,
+   "size_gb": 7.5,
+   "scores": [
+    {
+     "label": "General knowledge",
+     "test": "MMLU-Pro",
+     "value": 45,
+     "by": "EvalEval",
+     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/0d/72/0d7207b9-dd9a-4a3e-bb04-0f5a94e886dc.json",
+     "community": true
+    }
+   ]
   },
   {
    "id": "deepseek-r1-distill-llama-8b",
@@ -1003,31 +1028,6 @@
    "scores": []
   },
   {
-   "id": "mistral-nemo",
-   "repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
-   "file": "Mistral-Nemo-Instruct-2407-Q4_K_M.gguf",
-   "base": "mistralai/Mistral-Nemo-Instruct-2407",
-   "name": "Mistral Nemo",
-   "purpose": "Everyday chat",
-   "summary": "An all-rounder for questions, explanations and ideas.",
-   "maker": "mistralai",
-   "params": 12247782400,
-   "downloads": 106967,
-   "license": "apache-2.0",
-   "thinking": false,
-   "size_gb": 7.5,
-   "scores": [
-    {
-     "label": "General knowledge",
-     "test": "MMLU-Pro",
-     "value": 45,
-     "by": "EvalEval",
-     "url": "https://huggingface.co/datasets/evaleval/EEE_datastore/blob/192329fb7d6b15b7b0936a1a58ae862aa7e8ba24/flat/objects/0d/72/0d7207b9-dd9a-4a3e-bb04-0f5a94e886dc.json",
-     "community": true
-    }
-   ]
-  },
-  {
    "id": "nemotron-3.5-bolt-e2b",
    "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
    "file": "Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf",
@@ -1037,7 +1037,7 @@
    "summary": "Natural conversation and following instructions.",
    "maker": "nvidia",
    "params": 4647450147,
-   "downloads": 99427,
+   "downloads": 101555,
    "license": "other",
    "thinking": true,
    "size_gb": 4.1,
@@ -1053,7 +1053,7 @@
    "summary": "Natural conversation and following instructions.",
    "maker": "nvidia",
    "params": 3973556832,
-   "downloads": 95112,
+   "downloads": 94546,
    "license": "other",
    "thinking": true,
    "size_gb": 2.9,
@@ -1069,7 +1069,7 @@
    "summary": "An all-rounder for questions, explanations and ideas.",
    "maker": "mistralai",
    "params": 13506073600,
-   "downloads": 82603,
+   "downloads": 83950,
    "license": "apache-2.0",
    "thinking": false,
    "size_gb": 8.2,
@@ -1085,7 +1085,7 @@
    "summary": "Small model that is good at logic and maths for its size.",
    "maker": "microsoft",
    "params": 3821079648,
-   "downloads": 66141,
+   "downloads": 67051,
    "license": "mit",
    "thinking": false,
    "size_gb": 2.4,
@@ -1118,7 +1118,7 @@
    "summary": "Drafts, rewrites and ideas in many languages.",
    "maker": "google",
    "params": 4455632480,
-   "downloads": 59107,
+   "downloads": 58615,
    "license": "gemma",
    "thinking": false,
    "size_gb": 3,
@@ -1134,7 +1134,7 @@
    "summary": "Drafts, rewrites and ideas in many languages.",
    "maker": "google",
    "params": 6866172400,
-   "downloads": 52114,
+   "downloads": 51888,
    "license": "gemma",
    "thinking": false,
    "size_gb": 4.5,
@@ -1150,7 +1150,7 @@
    "summary": "Small and fast. Good for simple questions, weaker on facts.",
    "maker": "openbmb",
    "params": 1080632832,
-   "downloads": 43948,
+   "downloads": 44725,
    "license": "apache-2.0",
    "thinking": true,
    "size_gb": 0.7,
